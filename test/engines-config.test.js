@@ -22,11 +22,11 @@ function tempJson(content) {
 	return { file, clean: () => { fs.unlinkSync(file); fs.rmdirSync(dir); } };
 }
 
-test('repository file: default 2.0, 1.0 on 3031, 2.0 on 3030 labelled "2.0 beta"', () => {
+test('repository file: default 2.0, 1.0 on 3031, 2.0 on 3030 labelled "2.0"', () => {
 	const c = loadEngines(REPO_FILE, {});
 	assert.strictEqual(c.default, '2.0');
 	assert.deepStrictEqual([c.engines['1.0'].url, c.engines['1.0'].label], ['http://localhost:3031', '1.0']);
-	assert.deepStrictEqual([c.engines['2.0'].url, c.engines['2.0'].label], ['http://localhost:3030', '2.0 beta']);
+	assert.deepStrictEqual([c.engines['2.0'].url, c.engines['2.0'].label], ['http://localhost:3030', '2.0']);
 });
 
 test('environment variables win over the file', () => {
@@ -101,7 +101,7 @@ for (const [file, def] of [[REPO_FILE, '2.0']]) {
 		t.after(() => { viewer.child.kill(); v1.server.close(); v2.server.close(); });
 
 		const e = await (await fetch(`${viewer.base}/engines`)).json();
-		assert.deepStrictEqual(e, { default: def, engines: [{ id: '1.0', label: '1.0' }, { id: '2.0', label: '2.0 beta' }] });
+		assert.deepStrictEqual(e, { default: def, engines: [{ id: '1.0', label: '1.0' }, { id: '2.0', label: '2.0' }] });
 		assert.ok(!JSON.stringify(e).includes('http'), 'no addresses are exposed');
 
 		// request without `engine` -> the configured default

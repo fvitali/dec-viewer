@@ -79,6 +79,8 @@ On Windows write `npm.cmd` and not `npm`: with the default security settings Pow
 scripts is disabled on this system"). If you prefer to write `npm`, run once
 `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.
 
+The Windows commands have not been tried yet on a Windows machine.
+
 ### The first start
 
 The server prints
@@ -117,7 +119,7 @@ The addresses, the labels shown in the page and the default engine are in `engin
   "default": "2.0",
   "engines": {
     "1.0": { "url": "http://localhost:3031", "label": "1.0" },
-    "2.0": { "url": "http://localhost:3030", "label": "2.0 beta", "perSessionDatasets": true }
+    "2.0": { "url": "http://localhost:3030", "label": "2.0", "perSessionDatasets": true }
   }
 }
 ```
@@ -338,8 +340,6 @@ the reasoner 1.0 only. This version:
 }
 ```
 
-The code is released under the MIT License (see [`LICENSE`](LICENSE)); the examples (`public/examples.html`) are licensed
-under Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/>.
+The code is released under the MIT License (see [`LICENSE`](LICENSE)).
 
-Related projects: the reasoner, [`dec-reasoner`](https://github.com/fvitali/dec-reasoner), and the data and scripts of its
-tests, [`dec-tests`](https://github.com/fvitali/dec-tests).
+Related project: the reasoner, [`dec-reasoner`](https://github.com/fvitali/dec-reasoner).
