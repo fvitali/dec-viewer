@@ -9,6 +9,962 @@ https://creativecommons.org/licenses/by/4.0/
         <p class="small">Small RDF datasets showing how DEC handles beliefs, knowledge, disagreements and lies.</p>
         <p class="small">Each example can be written with named graphs, rdf-star triples or reification.</p>
 
+    <fv-collapse id="reasoning" heading="Permeation and reasoning">
+        <div class="comment">
+            <p>Permeation decides which statements pass from one world to another, and so which reasoning each world can do.
+                The types of world are verbatim, doxastic, epistemic and conjectural; reality is not a type, but what is true regardless of any world.
+                A shared world is not a type: it holds content written once, valid as written in every non-verbatim world.
+                See the Introduction for details.</p>
+        </div>
+        <fv-collapse id="alphabet" heading="Alphabet" collapsed>
+            <p class="comment">The simplest cases: arbitrary class names and one individual, entityX, for each type of world.</p>
+                <fv-collapse id="alphabet-complete" heading="A1 - Complete example (named graphs)" collapsed>
+                    <p class="comment">
+                        Five graphs, one for each kind of world: g1 shared, g2 verbatim, g3 doxastic, g4 epistemic, g5 conjectural.
+                        Each says that A is a subclass of a different class, and entityX is of type A.
+                    </p>
+                    <fv-sparql>
+    GRAPH ex:g1 { 
+        ex:entityX rdf:type ex:A . 
+        ex:entityY rdf:type ex:Z.
+    } 
+    ex:g1 rdf:type dec:sharedWorld .
+
+    ex:A rdfs:subClassOf ex:B .
+    GRAPH ex:g2 { ex:A rdfs:subClassOf ex:C . } 
+    ex:g2 rdf:type dec:verbatimWorld .
+    GRAPH ex:g3 { ex:A rdfs:subClassOf ex:D . } 
+    ex:g3 rdf:type dec:doxasticWorld .
+    GRAPH ex:g4 { ex:A rdfs:subClassOf ex:E . } 
+    ex:g4 rdf:type dec:epistemicWorld .
+    GRAPH ex:g5 { ex:A rdfs:subClassOf ex:F . } 
+    ex:g5 rdf:type dec:conjecturalWorld .
+                    </fv-sparql>
+                    <p class="expect">
+                        g1 and g2 appear as written.
+                        g3 has entityX as A and D, <b>not</b> B.
+                        The default graph has it as A, B and E, and <b>not</b> F.
+                        g5 has it as A, B, E and F.
+                    </p>
+                </fv-collapse>
+                <fv-collapse id="alphabet-verbatim" heading="A2 - Verbatim example" collapsed>
+                    <p class="comment">
+                        g1 is shared. g2 is verbatim: it makes no inferences and does not get the content of g1.
+                    </p>
+                    <fv-sparql>
+    GRAPH ex:g1 { ex:entityX rdf:type ex:A . } 
+    ex:g1 rdf:type dec:sharedWorld .
+
+    ex:A rdfs:subClassOf ex:B .
+    GRAPH ex:g2 { ex:A rdfs:subClassOf ex:C . } 
+    ex:g2 rdf:type dec:verbatimWorld .
+                    </fv-sparql>
+                    <p class="expect">
+                        g1 and g2 appear as written.
+                        The default graph has entityX as A and B, <b>not</b> C.
+                    </p>
+                </fv-collapse>
+                <fv-collapse id="alphabet-doxastic" heading="A3 - Doxastic example" collapsed>
+                    <p class="comment">
+                        g1 is shared. g3 is doxastic: it draws only local inferences.
+                    </p>
+                    <fv-sparql>
+    GRAPH ex:g1 { ex:entityX rdf:type ex:A . } 
+    ex:g1 rdf:type dec:sharedWorld .
+
+    ex:A rdfs:subClassOf ex:B .
+    GRAPH ex:g3 { ex:A rdfs:subClassOf ex:D . } 
+    ex:g3 rdf:type dec:doxasticWorld .
+                    </fv-sparql>
+                    <p class="expect">
+                        g3 has entityX as A and D, <b>not</b> B.
+                        The default graph has it as A and B, <b>not</b> D.
+                    </p>
+                </fv-collapse>
+                <fv-collapse id="alphabet-epistemic" heading="A4 - Epistemic example" collapsed>
+                    <p class="comment">
+                        g1 is shared. g4 is epistemic: its content passes into the default graph.
+                    </p>
+                    <fv-sparql>
+    GRAPH ex:g1 { ex:entityX rdf:type ex:A . } 
+          ex:g1 rdf:type dec:sharedWorld .
+
+    ex:A rdfs:subClassOf ex:B .
+    GRAPH ex:g4 { ex:A rdfs:subClassOf ex:E . } 
+          ex:g4 rdf:type dec:epistemicWorld .
+                    </fv-sparql>
+                    <p class="expect">
+                        g4 has entityX as A and E, <b>not</b> B.
+                        The default graph has it as A, B and E.
+                    </p>
+                </fv-collapse>
+                <fv-collapse id="alphabet-conjectural" heading="A5 - Conjectural example" collapsed>
+                    <p class="comment">
+                        g1 is shared. g5 is conjectural: it receives the default graph and gives nothing back.
+                    </p>
+                    <fv-sparql>
+    GRAPH ex:g1 { ex:entityX rdf:type ex:A . } 
+    ex:g1 rdf:type dec:sharedWorld .
+
+    ex:A rdfs:subClassOf ex:B .
+    GRAPH ex:g5 { ex:A rdfs:subClassOf ex:F . } 
+    ex:g5 rdf:type dec:conjecturalWorld .
+                    </fv-sparql>
+                    <p class="expect">
+                        g5 has entityX as A, B and F.
+                        The default graph has it only as A and B.
+                    </p>
+                </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="zoology" heading="Zoology" collapsed>
+            <p class="comment">Animal species, and what different people think about them.</p>
+            <fv-collapse id="zoology-named" heading="Z1 - The complete zoo" collapsed>
+                <p class="comment">Facts and opinions about animals: some known to all, some held by one person only.</p>
+                <fv-sparql>
+:Dog rdfs:subClassOf :Mammal.
+
+:aristotle :found :discovery.
+GRAPH :discovery {
+    # Aristotle was the first to point out 
+    # that whales are mammals
+    :Whale rdfs:subClassOf :Mammal.
+}
+
+:bruce :believes :mistakenKnowledge.
+GRAPH :mistakenKnowledge {
+    # Bruce thinks that whales are fishes. 
+    # Bruce is mistaken.
+    :Whale rdfs:subClassOf :Fish.
+}
+
+:catherine :suggests :hypothesis.
+GRAPH :hypothesis {
+    # Catherine supposes that dragons are reptiles. 
+    # We do not know if she is right.
+    :Dragon rdfs:subClassOf :Reptile.
+}
+
+GRAPH :commonKnowledge {    
+    # We are all aware of these facts 
+    :Mammal rdfs:subClassOf :Animal.
+    :Fish rdfs:subClassOf :Animal.
+    :Reptile rdfs:subClassOf :Animal.
+
+    :lassie a :Dog.
+    :mobydick a :Whale.
+    :toothless a :Dragon.
+}
+
+:commonKnowledge rdf:type dec:sharedWorld. 
+:found a dec:epistemicPredicate.      
+:believes a dec:doxasticPredicate.      
+:suggests a dec:conjecturalPredicate. 
+                </fv-sparql>
+            </fv-collapse>
+            <fv-collapse id="dolphin" heading="Z2 - Dolphins (Verbatim graph)" collapsed>
+                <p class="comment">Alice says that dolphins are mammals.</p>
+                <fv-sparql>
+:Flipper a zoo:Dolphin.
+zoo:Mammal rdfs:subClassOf zoo:Animal.
+
+:alice :says :g1.
+GRAPH :g1 { zoo:Dolphin rdfs:subClassOf zoo:Mammal. } 
+:says a dec:verbatimPredicate.
+                </fv-sparql>
+                <p class="expect">
+                    Mammals are animals, but Alice does <b>not</b> say that dolphins are animals.
+                    A verbatim world draws no inferences: it holds only what was said.
+                </p>
+            </fv-collapse>
+            <fv-collapse id="dog" heading="Z3 - Whales - the naive belief (Doxastic graph)" collapsed>
+                <p class="comment">Bruce is no expert in zoology and believes that whales are fish.</p>
+                <fv-sparql>
+GRAPH :g2 { zoo:Whale rdfs:subClassOf zoo:Fish. } 
+:bruce :believes :g2.
+
+zoo:Whale rdfs:subClassOf zoo:Mammal
+
+GRAPH :shared {
+    :mobydick a zoo:Whale.
+}
+:shared a dec:sharedWorld .
+
+:believes a dec:doxasticPredicate .
+rdf:subject dec:closedFor rdfs:subClassOf
+</fv-sparql>
+                <p class="expect">
+                    Moby Dick is a whale in the shared world <code>:shared</code>, so in reality and in Bruce's world.
+                    In Bruce's world he is also a fish.
+                    Every world is closed for <code>rdfs:subClassOf</code>, so Bruce's world disagrees with reality and is delusional.
+                 </p>
+            </fv-collapse>
+            <fv-collapse id="cat" heading="Z4 - Whales - the truth is out! (Epistemic graph)" collapsed>
+                <p class="comment">Catherine knows that whales are mammals.</p>
+                <fv-sparql>
+GRAPH :g2 { zoo:Whale rdfs:subClassOf zoo:Mammal. } 
+:catherine :knows :g2.
+
+:knows a dec:epistemicPredicate .
+
+GRAPH :shared {
+    :mobydick a zoo:Whale.
+    zoo:Fish rdfs:subClassOf zoo:Animal.
+    zoo:Mammal rdfs:subClassOf zoo:Animal.
+}
+:shared a dec:sharedWorld .
+                </fv-sparql>
+                <p class="expect">
+                    Moby Dick is a whale in the shared world <code>:shared</code>.
+                    What Catherine knows becomes fact, so in reality he is a whale, a mammal and an animal.
+                </p>
+            </fv-collapse>
+            <fv-collapse id="dragon" heading="Z5 - Dragon (Conjectural graph)" collapsed>
+                <p class="comment">Dragons are fictional, so nobody knows what class they belong to. David supposes that they are reptiles.</p>
+                <fv-sparql>
+:Toothless a zoo:Dragon.
+zoo:Dragon rdfs:subClassOf zoo:ImaginaryBeing.
+zoo:Reptile rdfs:subClassOf zoo:Animal.
+
+GRAPH :g4 { zoo:Dragon rdfs:subClassOf zoo:Reptile. } 
+:g4 a dec:conjecturalWorld.
+:david :supposes :g4.
+                </fv-sparql>
+                <p class="expect">
+                    In reality Toothless is only a fictitious being. In David's hypothesis he is also a reptile and an animal.
+                </p>
+            </fv-collapse>
+            <fv-collapse id="dragon-predicate" heading="Z6 - Dragon (different syntax using DEC predicate)" collapsed>
+                <p class="comment">The same as Z5, with the type of the world given by the predicate <tt>:supposes</tt>.</p>
+                <fv-sparql>
+:supposes a dec:conjecturalPredicate.
+:Toothless a zoo:Dragon.
+zoo:Dragon rdfs:subClassOf zoo:ImaginaryBeing.
+zoo:Reptile rdfs:subClassOf zoo:Animal.
+
+:david :supposes :g4.
+GRAPH :g4 { zoo:Dragon rdfs:subClassOf zoo:Reptile. } 
+                </fv-sparql>
+                <p class="expect">
+                    In reality Toothless is only a fictitious being. In David's hypothesis he is also a reptile and an animal.
+                </p>
+            </fv-collapse>
+            <fv-collapse id="dragon-reverse" heading="Z7 - Dragon (different syntax using reverse DEC predicate)" collapsed>
+                <p class="comment">The same as Z5, with the graph as subject of a reverse predicate: <tt>:g4 :isSuggestedBy :david</tt>.</p>
+                <fv-sparql>
+:isSuggestedBy a dec:conjecturalReversePredicate.
+:Toothless a zoo:Dragon.
+zoo:Dragon rdfs:subClassOf zoo:ImaginaryBeing.
+zoo:Reptile rdfs:subClassOf zoo:Animal.
+
+:g4 :isSuggestedBy :david.
+GRAPH :g4 { zoo:Dragon rdfs:subClassOf zoo:Reptile. } 
+                </fv-sparql>
+                <p class="expect">
+                    In reality Toothless is only a fictitious being. In David's hypothesis he is also a reptile and an animal.
+                </p>
+            </fv-collapse>
+            <fv-collapse id="dragon-tripleterm" heading="Z8 - Dragon (different syntax using a triple term)" collapsed>
+                <p class="comment">The same as Z5, with the conjecture written as an RDF 1.2 triple term instead of a named graph.</p>
+                <fv-sparql>
+:supposes a dec:conjecturalPredicate.
+:Toothless a zoo:Dragon.
+zoo:Dragon rdfs:subClassOf zoo:ImaginaryBeing.
+zoo:Reptile rdfs:subClassOf zoo:Animal.
+
+:david :supposes << zoo:Dragon rdfs:subClassOf zoo:Reptile >>.
+                </fv-sparql>
+                <p class="expect">
+                    In reality Toothless is only a fictitious being. In David's hypothesis he is also a reptile and an animal,
+                    written as triple terms quoted by David, such as
+                    <tt>:david :supposes &lt;&lt; :Toothless a zoo:Reptile &gt;&gt;</tt> and
+                    <tt>:david :supposes &lt;&lt; :Toothless a zoo:Animal &gt;&gt;</tt>.
+                </p>
+            </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="Superman" heading="Superman's paradox" collapsed>
+            <p class="comment">Lois Lane thinks that Superman can fly, and Superman is Clark Kent. These examples show when DEC concludes that she thinks Clark Kent can fly too.</p>
+            <fv-collapse id="Superman-base-rdfstar" heading="S1 - Superman's problem (rdf-star)" collapsed>
+                <p class="comment">Lois's thought is an rdf-star triple, and the predicate <tt>:thinks</tt> is not declared.</p>
+                <fv-sparql>
+:superman owl:sameAs :clarkkent.
+:loislane :thinks << :superman :can :fly >>.
+                </fv-sparql>
+                <p class="expect">No world is created and the triple stays plain content.
+                    The reasoner adds <tt>:clarkkent owl:sameAs :superman</tt>,
+                    but there is no <tt>&lt;&lt; :clarkkent :can :fly &gt;&gt;</tt>: no paradox. </p>
+            </fv-collapse>
+            <fv-collapse id="Superman-doxastic" heading="S2 - Superman's problem (rdf-star - doxastic)" collapsed>
+                <p class="comment">The same, with <tt>:thinks</tt> declared doxastic: Lois's thoughts form a world separate from reality.</p>
+                <fv-sparql>
+:superman owl:sameAs :clarkkent.
+:loislane :thinks << :superman :can :fly >>.
+:thinks a dec:doxasticPredicate.
+</fv-sparql>
+<p class="expect">Nothing passes between reality and Lois's world: no paradox.
+</p>
+            </fv-collapse>
+            <fv-collapse id="Superman-conjectural" heading="S3 - Superman's problem  (rdf-star - conjectural)" collapsed>
+                <p class="comment">The same, with <tt>:thinks</tt> declared conjectural: Lois's thoughts are conjectures.</p>
+                <fv-sparql>
+:superman owl:sameAs :clarkkent.
+:loislane :thinks << :superman :can :fly >>.
+:thinks a dec:conjecturalPredicate.
+                </fv-sparql>
+<p class="expect">Lois is concluded to think that Clark Kent can fly: the paradox appears.
+</p>
+            </fv-collapse>
+            <fv-collapse id="Superman-subclass-base" heading="S4 - A different Superman's problem (not a referential problem)" collapsed>
+                <p class="comment">As S1, with a subclass instead of <tt>owl:sameAs</tt>: a SuperHero is a fictional being, and Lois thinks that Superman is a SuperHero.</p>
+                <fv-sparql>
+:SuperHero rdfs:subClassOf :FictionalBeing.
+:loislane :thinks << :superman a :SuperHero >>
+                </fv-sparql>
+                <p class="expect">No world is created and the triple stays plain content, so the subclass axiom is not applied inside it: no paradox. </p>
+            </fv-collapse>
+            <fv-collapse id="Superman-subclass-doxastic" heading="S5 - A different Superman's problem (rdf-star - doxastic)" collapsed>
+                <p class="comment">The same as S4, with <tt>:thinks</tt> declared doxastic.</p>
+                <fv-sparql>
+:thinks a dec:doxasticPredicate.
+:SuperHero rdfs:subClassOf :FictionalBeing.
+:loislane :thinks << :superman a :SuperHero >>
+                </fv-sparql>
+            </fv-collapse>
+            <fv-collapse id="Superman-subclass-conjectural" heading="S6 - A different Superman's problem (rdf-star - conjectural)" collapsed>
+                <p class="comment">The same as S4, with <tt>:thinks</tt> declared conjectural.</p>
+                <fv-sparql>
+:thinks a dec:conjecturalPredicate.
+:SuperHero rdfs:subClassOf :FictionalBeing.
+:loislane :thinks << :superman a :SuperHero >>
+                </fv-sparql>
+                <p class="expect">Lois thinks that Superman is a fictional being: reality enters her conjecture, and the paradox appears. </p>
+            </fv-collapse>
+<!--
+            <fv-collapse id="Superman-base-reification" heading="S7 - Superman's problem (reification - verbatim)" collapsed>
+                <p class="comment">This is the usual representation of the paradox of Superman using a reification syntax. </p>
+                <fv-sparql>
+:superman owl:sameAs :clarkkent.
+:loislane :thinks :S1.
+:S1 rdf:type rdf:Statement.
+:S1 rdf:subject :superman. 
+:S1 rdf:predicate :can.
+:S1 rdf:object :fly.
+                </fv-sparql>
+                <p class="expect">One may be tempted to deduce that Lois Lane thinks that Clark Kent can fly. 
+                    Yet, by default we treat rdf-star statements as verbatim, there is no inference and no paradox here. </p>
+            </fv-collapse>
+        -->
+            <fv-collapse id="Superman-base-named" heading="S8 - Superman's problem (named graph)" collapsed>
+                <p class="comment">As S1, with Lois's thought written as a named graph, <tt>:S1</tt>.</p>
+                <fv-sparql>
+:superman owl:sameAs :clarkkent.
+:loislane :thinks :S1 
+GRAPH :S1 {
+    :superman :can :fly.
+}
+                </fv-sparql>
+                <p class="expect">No world is created, because <tt>:thinks</tt> is not declared, and the graph <tt>:S1</tt> stays plain content: no paradox. </p>
+            </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="humanities" heading="Issues in the Humanities" collapsed>
+            <fv-collapse id="Shakespeare" heading="H1 - Shakespeare authorship question" collapsed>
+                <p class="comment"><span class="decoration">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/5/5d/ShakespeareCandidates1.jpg">
+                    </span>
+                    Many people have attributed Shakespeare's plays to other authors, alone or in groups.
+                    Most scholars reject all of them (<a href="https://en.wikipedia.org/wiki/Shakespeare_authorship_question" target="_blank">Wikipedia</a>).
+                </p>
+                <fv-sparql>
+# Attribution assignments 
+ex:tradition ex:believes ex:OnlyShakespeare.
+ex:DeliaBacon ex:suggests ex:LittleClique.
+ex:GilbertSlater ex:proposes ex:SevenAuthors.
+[] ex:suggests ex:OxfordSyndicate.
+
+ex:WilliamHenrySmith ex:proposes ex:OnlyBacon.
+ex:JThomasLooney ex:discusses ex:OnlyDeVere.
+ex:WilburZeigler ex:proposes ex:OnlyMarlowe.
+ex:JamesGreenstreet ex:proposes ex:OnlyStanley. 
+ex:scholars ex:accept ex:OnlyShakespeare.  
+
+ex:believes rdf:type dec:doxasticPredicate.
+ex:suggests rdf:type dec:doxasticPredicate.
+ex:proposes rdf:type dec:doxasticPredicate.
+ex:discusses rdf:type dec:doxasticPredicate.
+ex:accept rdf:type dec:epistemicPredicate.
+ex:EverybodyAgreesThat rdf:type dec:sharedWorld. 
+[] dec:verifyDisagreements true.
+
+
+# Attributions
+GRAPH ex:OnlyShakespeare {
+    ex:Hamlet rdf:type ex:SingleAuthorWork.
+    ex:Hamlet ex:author ex:Shakespeare.
+}
+GRAPH ex:LittleClique {
+    ex:Hamlet rdf:type ex:MultipleAuthorWork.
+    ex:Hamlet ex:author ex:WalterRaleigh.
+    ex:Hamlet ex:author ex:FrancisBacon.
+    ex:Hamlet ex:author ex:EdmundSpenser.
+    ex:Hamlet ex:author ex:LordBuckhurst.
+    ex:Hamlet ex:author ex:EdwardDeVere.
+}
+
+GRAPH ex:SevenAuthors {
+    ex:Hamlet rdf:type ex:MultipleAuthorWork.
+    ex:Hamlet ex:author ex:FrancisBacon.
+    ex:Hamlet ex:author ex:EdwardDeVere.
+    ex:Hamlet ex:author ex:WalterRaleigh.
+    ex:Hamlet ex:author ex:WilliamStanley.
+    ex:Hamlet ex:author ex:ChristopherMarlowe.
+    ex:Hamlet ex:author ex:MarySidney.
+    ex:Hamlet ex:author ex:RogerManners.
+}
+
+GRAPH ex:OxfordSyndicate {
+    ex:Hamlet rdf:type ex:MultipleAuthorWork.
+    ex:Hamlet ex:author ex:EdwardDeVere.
+    ex:Hamlet ex:author ex:FrancisBacon.
+    ex:Hamlet ex:author ex:RogerManners.
+    ex:Hamlet ex:author ex:WilliamHerbert.
+    ex:Hamlet ex:author ex:MarySidney.
+    ex:Hamlet ex:author ex:ChristopherMarlowe.
+    ex:Hamlet ex:author ex:RobertGreene.
+    ex:Hamlet ex:author ex:ThomasNashe.
+}
+GRAPH ex:OnlyBacon {
+    ex:Hamlet rdf:type ex:SingleAuthorWork.
+    ex:Hamlet ex:author ex:FrancisBacon.
+}
+GRAPH ex:OnlyDeVere {
+    ex:Hamlet rdf:type ex:SingleAuthorWork.
+    ex:Hamlet ex:author ex:EdwardDeVere.
+}
+GRAPH ex:OnlyMarlowe {
+    ex:Hamlet rdf:type ex:SingleAuthorWork.
+    ex:Hamlet ex:author ex:ChristopherMarlowe.
+}
+GRAPH ex:OnlyStanley {
+    ex:Hamlet rdf:type ex:SingleAuthorWork.
+    ex:Hamlet ex:author ex:WilliamStanley.
+}
+
+# Shared knowledge
+GRAPH ex:EverybodyAgreesThat {
+    ex:Hamlet rdf:type ex:Play.
+    ex:Play rdfs:subClassOf ex:Work.
+    ex:Author rdfs:subClassOf ex:Person. 
+
+    ex:ChristopherMarlowe rdf:type ex:Author.
+    ex:EdwardDeVere rdf:type ex:Author.
+    ex:EdmundSpenser rdf:type ex:Author.
+    ex:FrancisBacon rdf:type ex:Author.
+    ex:LordBuckhurst rdf:type ex:Author.
+    ex:MarySidney rdf:type ex:Author.
+    ex:RobertGreene rdf:type ex:Author.
+    ex:RogerManners rdf:type ex:Author.
+    ex:Shakespeare rdf:type ex:Author.
+    ex:ThomasNashe rdf:type ex:Author.
+    ex:WalterRaleigh rdf:type ex:Author.
+    ex:WilliamHerbert rdf:type ex:Author.
+    ex:WilliamStanley rdf:type ex:Author.
+    
+    ex:Author owl:AllDifferent [
+        owl:distinctMembers (
+            ex:ChristopherMarlowe
+            ex:EdwardDeVere
+            ex:EdmundSpenser
+            ex:FrancisBacon
+            ex:LordBuckhurst
+            ex:MarySidney
+            ex:RobertGreene
+            ex:RogerManners
+            ex:Shakespeare
+            ex:ThomasNashe
+            ex:WalterRaleigh
+            ex:WilliamHerbert
+            ex:WilliamStanley
+        )
+    ] .
+    ex:SingleAuthorWork rdfs:subClassOf ex:Work ;
+        rdfs:subClassOf [
+            rdf:type owl:Restriction ;
+            owl:onProperty ex:author ;
+            owl:cardinality "1"^^xsd:nonNegativeInteger
+        ] .
+    ex:MultipleAuthorWork rdfs:subClassOf ex:Work ;
+        rdfs:subClassOf [
+            rdf:type owl:Restriction ;
+            owl:onProperty ex:author ;
+            owl:minCardinality "2"^^xsd:nonNegativeInteger
+        ] .
+}
+</fv-sparql>
+            </fv-collapse>
+            <fv-collapse id="SalvatorMundi" heading="H2 - The attribution of the Salvator Mundi" collapsed>
+                <p class="comment"><span class=""decoration">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Leonardo_da_Vinci%2C_Salvator_Mundi%2C_c.1500%2C_oil_on_walnut%2C_45.4_%C3%97_65.6_cm.jpg/330px-Leonardo_da_Vinci%2C_Salvator_Mundi%2C_c.1500%2C_oil_on_walnut%2C_45.4_%C3%97_65.6_cm.jpg">
+                    </span>
+                    Sold in 1958 as a work by Boltraffio, the Salvator Mundi was sold in 2017 as a Leonardo for 450 million dollars.
+                    Scholars are divided: full attribution to Leonardo, partial attribution, or rejection
+                    (<a href="https://en.wikipedia.org/wiki/Salvator_Mundi_(Leonardo)" target="_blank">Wikipedia</a>).
+                </p>
+                <fv-sparql>
+# Attribution assignments 
+ex:earlyTradition ex:suggests ex:OnlyLuini.
+ex:lateTradition ex:suggests ex:OnlyBoltraffio.
+
+ex:Modestini ex:believes ex:OnlyLeonardo. 
+ex:Penny ex:believes ex:OnlyLeonardo. 
+ex:Kemp ex:believes ex:OnlyLeonardo. 
+ex:Isaacson ex:believes ex:OnlyLeonardo. 
+ex:Hall ex:believes ex:OnlyLeonardo. 
+
+ex:Bambach ex:suggests ex:BoltraffioLeonardo. 
+ex:Landrus ex:suggests ex:LuiniLeonardo. 
+ex:Zoellner ex:suggests ex:PupilModestini.
+ex:Franck ex:believes ex:BoltraffioSalai.
+ex:Daley ex:suggests ex:NotLeonardo. 
+
+# Attributions
+GRAPH ex:OnlyLeonardo {
+    ex:SalvatorMundi rdf:type ex:SingleAuthorWork.
+    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
+}
+GRAPH ex:OnlyLuini {
+    ex:SalvatorMundi rdf:type ex:SingleAuthorWork.
+    ex:SalvatorMundi ex:author ex:Luini.
+}
+GRAPH ex:OnlyBoltraffio {
+    ex:SalvatorMundi rdf:type ex:SingleAuthorWork.
+    ex:SalvatorMundi ex:author ex:Boltraffio.
+}
+
+GRAPH ex:BoltraffioLeonardo {
+    ex:SalvatorMundi rdf:type ex:MultipleAuthorWork.
+    ex:SalvatorMundi ex:author ex:Boltraffio.
+    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
+}
+
+GRAPH ex:LuiniLeonardo {
+    ex:SalvatorMundi rdf:type ex:MultipleAuthorWork.
+    ex:SalvatorMundi ex:author ex:Luini.
+    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
+}
+
+GRAPH ex:PupilModestini {
+    ex:SalvatorMundi rdf:type ex:MultipleAuthorWork.
+    ex:SalvatorMundi ex:author [
+        owl:differentFrom ex:LeonardoDaVinci 
+    ].
+    ex:SalvatorMundi ex:author ex:DwyerModestini.
+}
+
+GRAPH ex:BoltraffioSalai {
+    ex:SalvatorMundi rdf:type ex:MultipleAuthorWork.
+    ex:SalvatorMundi ex:author ex:Boltraffio.
+    ex:SalvatorMundi ex:author ex:Salai.
+}
+
+GRAPH ex:NotLeonardo {
+    ex:SalvatorMundi ex:author [
+        owl:differentFrom ex:LeonardoDaVinci 
+    ].
+}
+
+# Shared knowledge
+GRAPH ex:EverybodyAgreesThat {
+    ex:SalvatorMundi rdf:type ex:painting.
+    ex:LeonardoDaVinci rdf:type ex:Artist.
+    ex:Boltraffio rdf:type ex:Artist.
+    ex:Luini rdf:type ex:Artist.
+    ex:Salai rdf:type ex:Artist.
+    ex:DwyerModestini rdf:type ex:Artist.
+    ex:Artist owl:AllDifferent [
+        owl:distinctMembers (
+            ex:LeonardoDaVinci
+            ex:Boltraffio
+            ex:Luini
+            ex:Salai
+            ex:DwyerModestini
+        )
+    ] .
+    ex:SingleAuthorWork rdfs:subClassOf ex:Painting ;
+        rdfs:subClassOf [
+            rdf:type owl:Restriction ;
+            owl:onProperty ex:author ;
+            owl:cardinality "1"^^xsd:nonNegativeInteger
+        ] .
+    ex:MultipleAuthorWork rdfs:subClassOf ex:Painting ;
+        rdfs:subClassOf [
+            rdf:type owl:Restriction ;
+            owl:onProperty ex:author ;
+            owl:minCardinality "2"^^xsd:nonNegativeInteger
+        ] .
+
+}
+
+ex:thinks rdf:type dec:doxasticPredicate.
+ex:believes rdf:type dec:doxasticPredicate.
+ex:suggests rdf:type dec:doxasticPredicate.
+ex:EverybodyAgreesThat rdf:type dec:sharedWorld. 
+</fv-sparql>
+            </fv-collapse>
+            <fv-collapse id="HadriansWall" heading="H3 - Hadrian's Wall" collapsed>
+                <p class="comment"><span class="decoration">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/0/0d/E-codices_bke-0047_001v_medium_%28cropped%29.jpg">
+                    </span>
+                    For centuries a Roman wall in northern Britain was attributed to Septimius Severus. In 1840 John Hodgson
+                    showed, in a footnote 173 pages long, that Hadrian built it, and his attribution was accepted
+                    (<a href="https://forums.forteana.org/index.php?threads/the-longest-and-most-consequential-footnote-in-history.69871/" target="_blank">Forteana</a>).</p>
+                <fv-sparql>
+# Attribution assignments 
+GRAPH :S1 { 
+    :Wall :creator :Hadrian.
+    :Wall :inception "122"^^xsd:gYear.
+}
+:S1 prov:wasAttributedTo :Hodgson;
+    prov:wasDerivedFrom :HistoryOfNorthumbria.
+
+GRAPH :S2 {
+    :Wall :creator :Severus.
+    :Wall :inception "189"^^xsd:gYear.
+}
+:S2 prov:wasAttributedTo :Bede;
+    prov:wasDerivedFrom :HistoriaEcclesiastica.
+
+prov:wasAttributedTo a dec:doxasticReversePredicate. 
+:S1 a dec:epistemicWorld. 
+:facts a dec:sharedWorld. 
+
+# Shared knowledge
+GRAPH :facts {
+    :Wall a :manMadeThing.
+    :Severus a :romanEmperor.
+    :Hadrian a :romanEmperor.
+    :Severus owl:differentFrom :Hadrian.
+
+    :romanEmperor rdfs:subClassOf :Person. 
+    :creator a owl:FunctionalProperty.
+    :inception a owl:FunctionalProperty.
+}
+</fv-sparql>
+            </fv-collapse>
+            <fv-collapse id="CigniBalaka" heading="H4 - Albano Carrisi vs. Michael Jackson" collapsed>
+                <div class="comment">
+                    <div class="linkList">
+                        <ul>
+                            <li><a href="https://www.youtube.com/watch?v=JlQewzn5IU8" target="video">I cigni di Balakà (Albano Carrisi - 1987)</a></li>
+                            <li><a href="https://www.youtube.com/watch?v=jQY_QL_wvQU" target="video">Will You Be There (Michael Jackson - 1993)</a></li>
+                            <li><a href="https://www.youtube.com/watch?v=bAw4cblnJoE" target="video">Bless You for Being an Angel (Ink Spots - 1939)</a></li>
+                        </ul>
+                    </div>
+                    Albano Carrisi sued Michael Jackson, saying that "Will You Be There" copied his "I cigni di Balaka".
+                    On appeal, Jackson showed that both derive from an older song, and the court ruled in his favour
+                    (<a href="https://en.wikipedia.org/wiki/Will_You_Be_There" target="_blank">Wikipedia</a>).
+                </div>
+                <fv-sparql>
+# Attribution assignments 
+:CigniInfluencesWillYou prov:wasAttributedTo :AlbanoCarrisi.
+:BlessYouInfluencesBoth prov:wasAttributedTo :MichaelJacksons.
+:AppellateCourtOfMilan dbo:sentences :BlessYouInfluencesBoth. 
+prov:wasAttributedTo rdf:type dec:doxasticReversePredicate.
+dbo:sentences rdf:type dec:epistemicPredicate. 
+ex:EverybodyAgreesThat a dec:sharedWorld.
+
+# Attributions
+GRAPH :CigniInfluencesWillYou {
+	:cigniDiBalaka dbo:recorded "1987". 
+	:willYouBeThere dbo:recorded "1993".
+	:willYouBeThere dbo:influencedBy :cigniDiBalaka. 
+} 
+GRAPH :BlessYouInfluencesBoth {
+	:cigniDiBalaka dbo:recorded "1987". 
+	:willYouBeThere dbo:recorded "1993".
+	:blessYouForBeingAnAngel dbo:recorded "1939". 
+	:cigniDiBalaka dbo:influencedBy :blessYouForBeingAnAngel .
+	:willYouBeThere dbo:influencedBy :blessYouForBeingAnAngel .
+} 
+
+# Shared knowledge
+GRAPH ex:EverybodyAgreesThat {
+	:cigniDiBalaka a dbo:Song.
+	:willYouBeThere a dbo:Song.
+	:blessYouForBeingAnAngel a dbo:Song.
+	dbo:influencedBy rdf:type owl:AntisymmetricProperty .
+}
+</fv-sparql>
+            </fv-collapse>
+            <fv-collapse id="Valla" heading="H5 - The Donation of Constantine" collapsed>
+                <p class="comment"><span class="decoration" style="max-width: 30% !important;">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/The_Donation_of_Constantine%2C_page_318.jpg/800px-The_Donation_of_Constantine%2C_page_318.jpg"></span> 
+                    The <i>Donation of Constantine</i> is a supposed 4th-century decree giving Rome to the Pope.
+                    In the 15th century Lorenzo Valla showed that it is a forgery, and this is now settled.
+                </p>
+                <fv-sparql>
+    prov:wasAttributedTo a dec:doxasticReversePredicate.
+    prov:wasDerivedFrom a dec:epistemicReversePredicate. 
+    
+    << :donation_of_Constantine dc:creator :Emperor_constantine >> 
+        prov:wasAttributedTo :self_statement_of_document .
+    
+    << :donation_of_Constantine dc:date :circa_306-337_ad >> 
+        prov:wasAttributedTo :self_statement_of_document .
+    
+    << :donation_of_Constantine dc:coverage :rome >> 
+        prov:wasAttributedTo :self_statement_of_document .
+    
+    << :donation_of_Constantine rdf:type :Forgery >> 
+        prov:wasDerivedFrom :treatise_by_lorenzo_valla .
+    
+    << :donation_of_Constantine dc:date :8th_century >> 
+        prov:wasDerivedFrom :treatise_by_lorenzo_valla .
+    
+    << :donation_of_Constantine :intendedTo :assert_political_authority >> 
+        prov:wasDerivedFrom :treatise_by_lorenzo_valla .
+    </fv-sparql>
+    <p class="expect">
+        <tt>prov:wasDerivedFrom</tt> is epistemic, so Valla's statements are treated as true.
+    </p>
+            </fv-collapse>
+    
+        </fv-collapse>  
+    </fv-collapse>
+    <fv-collapse id="disagreements" heading="Disagreements">
+        <div class="comment">
+            <p>Two worlds disagree when they cannot both be true. A world that disagrees with reality is delusional.
+            Disagreements are found with a reasoner and <code>dec:checkInconsistencies</code>, or with <code>dec:closedFor</code>.</p>
+        </div>
+        <fv-collapse id="alphabet1" heading="A8 - Disagreements about letters" collapsed>
+            <p class="comment">Shared world g1 says that entity is of type A and that B and C are disjoint.
+                World g2 believes that A is a subclass of B; world g3 knows that A is a subclass of C.</p>
+            <fv-sparql>
+GRAPH ex:g1 { 
+    ex:entity rdf:type ex:A . 
+    ex:B owl:disjointWith ex:C.
+} 
+GRAPH ex:g2 { ex:A rdfs:subClassOf ex:B . } 
+GRAPH ex:g3 { ex:A rdfs:subClassOf ex:C . }
+
+[] dec:checkInconsistencies true.
+
+ex:g1 rdf:type dec:sharedWorld .
+ex:g2 rdf:type dec:doxasticWorld .
+ex:g3 rdf:type dec:epistemicWorld .
+</fv-sparql>
+            <p class="expect">
+g2 and g3 disagree: together they would make entity both B and C.
+g3 is epistemic, so its statements are facts, and g2 disagrees with reality: it is delusional.
+            </p>
+        </fv-collapse>
+
+
+        <fv-collapse id="whale3" heading="Z9 - Disagreements about whales - with dec:checkInconsistencies" collapsed>
+            <p class="comment">A whale is a mammal, and no mammal is a fish. Moby Dick is a whale. Bruce believes that whales are fish.</p>
+            <fv-sparql>
+zoo:Whale rdfs:subClassOf zoo:Mammal .
+zoo:Fish owl:disjointWith zoo:Mammal .
+
+GRAPH :fallacy { zoo:Whale rdfs:subClassOf zoo:Fish. } 
+:bruce :believes :fallacy.
+
+GRAPH :shared {  :mobydick a zoo:Whale. }
+
+:believes a dec:doxasticPredicate .
+:shared a dec:sharedWorld .
+
+[] dec:checkInconsistencies true.
+</fv-sparql>
+            <p class="expect">Moby Dick is a whale, so a mammal. In Bruce's world he is a fish.
+                Bruce's world disagrees with reality and is delusional.
+             </p>
+        </fv-collapse>
+        <fv-collapse id="whale4" heading="Z10 - Disagreements about whales - with dec:closedFor" collapsed>
+            <p class="comment">No inconsistency rules are needed here: <code>rdf:subject dec:closedFor rdfs:subClassOf</code> says that
+                worlds giving different superclasses to the same class disagree. Aristotle found that whales are mammals; Bruce believes they are fish.
+            </p>
+            <fv-sparql>
+GRAPH :fallacy { zoo:Whale rdfs:subClassOf zoo:Fish. } 
+:bruce :believes :fallacy.
+
+:aristotle :found :discovery.
+GRAPH :discovery { zoo:Whale rdfs:subClassOf zoo:Mammal. }
+
+GRAPH :shared { :mobydick a zoo:Whale. }
+:shared a dec:sharedWorld .
+
+:believes a dec:doxasticPredicate .
+:found a dec:epistemicPredicate. 
+
+rdf:subject dec:closedFor rdfs:subClassOf
+</fv-sparql>
+            <p class="expect">
+Aristotle's discovery and Bruce's belief both give a superclass to whales, so they disagree.
+Aristotle's is epistemic, hence true, and Bruce's world is delusional.
+             </p>
+        </fv-collapse>
+        <fv-collapse id="SalvatorMundi-disagreements" heading="H6 - Disagreements about the Salvator Mundi" collapsed>
+            <p class="comment">The Salvator Mundi of H2, now with <code>dec:closedFor ex:author</code>:
+                two worlds that name different authors for the painting disagree.
+            </p>
+            <fv-sparql>
+rdf:subject dec:closedFor ex:author. 
+
+# Attribution assignments 
+ex:earlyTradition ex:suggests ex:OnlyLuini.
+ex:lateTradition ex:suggests ex:OnlyBoltraffio.
+
+ex:Modestini ex:believes ex:OnlyLeonardo. 
+ex:Penny ex:believes ex:OnlyLeonardo. 
+ex:Kemp ex:believes ex:OnlyLeonardo. 
+ex:Isaacson ex:believes ex:OnlyLeonardo. 
+ex:Hall ex:believes ex:OnlyLeonardo. 
+
+ex:Bambach ex:suggests ex:BoltraffioLeonardo. 
+ex:Landrus ex:suggests ex:LuiniLeonardo. 
+ex:Zoellner ex:suggests ex:PupilModestini.
+ex:Franck ex:believes ex:BoltraffioSalai.
+ex:Daley ex:suggests ex:NotLeonardo. 
+
+# Attributions
+GRAPH ex:OnlyLeonardo   { ex:SalvatorMundi ex:author ex:LeonardoDaVinci. }
+GRAPH ex:OnlyLuini      { ex:SalvatorMundi ex:author ex:Luini. }
+GRAPH ex:OnlyBoltraffio { ex:SalvatorMundi ex:author ex:Boltraffio. }
+
+GRAPH ex:BoltraffioLeonardo {
+    ex:SalvatorMundi ex:author ex:Boltraffio.
+    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
+}
+
+GRAPH ex:LuiniLeonardo {
+    ex:SalvatorMundi ex:author ex:Luini.
+    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
+}
+
+GRAPH ex:PupilModestini {
+    ex:SalvatorMundi ex:author [
+        owl:differentFrom ex:LeonardoDaVinci 
+    ].
+    ex:SalvatorMundi ex:author ex:DwyerModestini.
+}
+
+GRAPH ex:BoltraffioSalai {
+    ex:SalvatorMundi ex:author ex:Boltraffio.
+    ex:SalvatorMundi ex:author ex:Salai.
+}
+
+GRAPH ex:NotLeonardo {
+    ex:SalvatorMundi ex:author [
+        owl:differentFrom ex:LeonardoDaVinci 
+    ].
+}
+
+ex:thinks rdf:type dec:doxasticPredicate.
+ex:believes rdf:type dec:doxasticPredicate.
+ex:suggests rdf:type dec:doxasticPredicate.
+</fv-sparql>
+            <p class="expect">There are several disagreements, but nobody has settled the question: there are no facts about the
+                authorship and no delusional world. Worlds that use a blank node for the author disagree with no one. </p>
+        </fv-collapse>        
+        <fv-collapse id="Shakespeare-disagreements" heading="H7 - Disagreements about Shakespeare authorship" collapsed>
+            <p class="comment">The Shakespeare question of H1, now with <code>dec:closedFor ex:author</code>.
+                Unlike in H6, the scholars have chosen a side: Shakespeare wrote the plays.
+            </p>
+            <fv-sparql>
+# Attribution assignments 
+ex:tradition ex:believes ex:OnlyShakespeare.
+ex:DeliaBacon ex:suggests ex:LittleClique.
+ex:GilbertSlater ex:proposes ex:SevenAuthors.
+[] ex:suggests ex:OxfordSyndicate.
+
+ex:WilliamHenrySmith ex:proposes ex:OnlyBacon.
+ex:JThomasLooney ex:discusses ex:OnlyDeVere.
+ex:WilburZeigler ex:proposes ex:OnlyMarlowe.
+ex:JamesGreenstreet ex:proposes ex:OnlyStanley. 
+ex:scholars ex:accept ex:OnlyShakespeare.  
+
+ex:believes rdf:type dec:doxasticPredicate.
+ex:suggests rdf:type dec:doxasticPredicate.
+ex:proposes rdf:type dec:doxasticPredicate.
+ex:discusses rdf:type dec:doxasticPredicate.
+ex:accept rdf:type dec:epistemicPredicate.
+
+rdf:subject dec:closedFor ex:author. 
+
+# Attributions
+GRAPH ex:OnlyShakespeare { ex:Hamlet ex:author ex:Shakespeare. }
+GRAPH ex:OnlyBacon   { ex:Hamlet ex:author ex:FrancisBacon. }
+GRAPH ex:OnlyDeVere  { ex:Hamlet ex:author ex:EdwardDeVere. }
+GRAPH ex:OnlyMarlowe { ex:Hamlet ex:author ex:ChristopherMarlowe. }
+GRAPH ex:OnlyStanley { ex:Hamlet ex:author ex:WilliamStanley. }
+
+GRAPH ex:LittleClique {
+    ex:Hamlet ex:author ex:WalterRaleigh.
+    ex:Hamlet ex:author ex:FrancisBacon.
+    ex:Hamlet ex:author ex:EdmundSpenser.
+    ex:Hamlet ex:author ex:LordBuckhurst.
+    ex:Hamlet ex:author ex:EdwardDeVere.
+}
+
+GRAPH ex:SevenAuthors {
+    ex:Hamlet ex:author ex:FrancisBacon.
+    ex:Hamlet ex:author ex:EdwardDeVere.
+    ex:Hamlet ex:author ex:WalterRaleigh.
+    ex:Hamlet ex:author ex:WilliamStanley.
+    ex:Hamlet ex:author ex:ChristopherMarlowe.
+    ex:Hamlet ex:author ex:MarySidney.
+    ex:Hamlet ex:author ex:RogerManners.
+}
+
+GRAPH ex:OxfordSyndicate {
+    ex:Hamlet ex:author ex:EdwardDeVere.
+    ex:Hamlet ex:author ex:FrancisBacon.
+    ex:Hamlet ex:author ex:RogerManners.
+    ex:Hamlet ex:author ex:WilliamHerbert.
+    ex:Hamlet ex:author ex:MarySidney.
+    ex:Hamlet ex:author ex:ChristopherMarlowe.
+    ex:Hamlet ex:author ex:RobertGreene.
+    ex:Hamlet ex:author ex:ThomasNashe.
+}
+</fv-sparql>
+<p class="expect">
+    The scholars' view is epistemic, so Shakespeare is the author of Hamlet in reality, and every other attribution
+    disagrees with reality and is delusional.
+</p>
+        </fv-collapse>
+        <fv-collapse id="Valla-disagreements" heading="H8 - Disagreement about the Donation of Constantine" collapsed>
+            <p class="comment">The Donation of Constantine of H5, now with <code>dec:closedFor</code> on <code>dc:creator</code> and <code>dc:date</code>.</p>
+            <fv-sparql>
+rdf:subject dec:closedFor dc:creator, dc:date . 
+prov:wasAttributedTo a dec:doxasticReversePredicate.
+prov:wasDerivedFrom a dec:epistemicReversePredicate. 
+
+<< :donation_of_Constantine dc:creator :Emperor_constantine >> 
+    prov:wasAttributedTo :self_statement_of_document .
+
+<< :donation_of_Constantine dc:date :circa_306-337_ad >> 
+    prov:wasAttributedTo :self_statement_of_document .
+
+<< :donation_of_Constantine dc:coverage :rome >> 
+    prov:wasAttributedTo :self_statement_of_document .
+
+<< :donation_of_Constantine rdf:type :Forgery >> 
+    prov:wasDerivedFrom :treatise_by_lorenzo_valla .
+
+<< :donation_of_Constantine dc:date :8th_century >> 
+    prov:wasDerivedFrom :treatise_by_lorenzo_valla .
+
+<< :donation_of_Constantine :intendedTo :assert_political_authority >> 
+    prov:wasDerivedFrom :treatise_by_lorenzo_valla .
+</fv-sparql>
+<p class="expect">
+    Valla's view is epistemic and the data are closed for <tt>dc:date</tt>, so the statements of the
+    document about itself disagree with Valla and are delusional.
+</p>
+        </fv-collapse>
+
+
+    </fv-collapse>  
+
     <fv-collapse id="dec2" heading="Nesting, counterparts, circularity and direct assessments">
         <div class="comment">
             <p>Worlds can cite, agree with, reject or circle back to other worlds. Each example shows one case.</p>
@@ -1838,727 +2794,6 @@ GRAPH ex:brunoBelief {
         </fv-collapse>
         </fv-collapse>
     </fv-collapse>
-
-    <fv-collapse id="reasoning" heading="Permeation and reasoning">
-        <div class="comment">
-            <p>Permeation decides which statements pass from one world to another, and so which reasoning each world can do.
-                The types of world are verbatim, doxastic, epistemic, conjectural and reality.
-                A shared world is not a type: it holds content written once, valid as written in every non-verbatim world.
-                See the Introduction for details.</p>
-        </div>
-        <fv-collapse id="alphabet" heading="Alphabet" collapsed>
-            <p class="comment">The simplest cases: arbitrary class names and one individual, entityX, for each type of world.</p>
-                <fv-collapse id="alphabet-complete" heading="A1 - Complete example (named graphs)" collapsed>
-                    <p class="comment">
-                        Five graphs, one for each kind of world: g1 shared, g2 verbatim, g3 doxastic, g4 epistemic, g5 conjectural.
-                        Each says that A is a subclass of a different class, and entityX is of type A.
-                    </p>
-                    <fv-sparql>
-    GRAPH ex:g1 { 
-        ex:entityX rdf:type ex:A . 
-        ex:entityY rdf:type ex:Z.
-    } 
-    ex:g1 rdf:type dec:sharedWorld .
-
-    ex:A rdfs:subClassOf ex:B .
-    GRAPH ex:g2 { ex:A rdfs:subClassOf ex:C . } 
-    ex:g2 rdf:type dec:verbatimWorld .
-    GRAPH ex:g3 { ex:A rdfs:subClassOf ex:D . } 
-    ex:g3 rdf:type dec:doxasticWorld .
-    GRAPH ex:g4 { ex:A rdfs:subClassOf ex:E . } 
-    ex:g4 rdf:type dec:epistemicWorld .
-    GRAPH ex:g5 { ex:A rdfs:subClassOf ex:F . } 
-    ex:g5 rdf:type dec:conjecturalWorld .
-                    </fv-sparql>
-                    <p class="expect">
-                        g1 and g2 appear as written.
-                        g3 has entityX as A and D, <b>not</b> B.
-                        The default graph has it as A, B and E, and <b>not</b> F.
-                        g5 has it as A, B, E and F.
-                    </p>
-                </fv-collapse>
-                <fv-collapse id="alphabet-verbatim" heading="A2 - Verbatim example" collapsed>
-                    <p class="comment">
-                        g1 is shared. g2 is verbatim: it makes no inferences and does not get the content of g1.
-                    </p>
-                    <fv-sparql>
-    GRAPH ex:g1 { ex:entityX rdf:type ex:A . } 
-    ex:g1 rdf:type dec:sharedWorld .
-
-    ex:A rdfs:subClassOf ex:B .
-    GRAPH ex:g2 { ex:A rdfs:subClassOf ex:C . } 
-    ex:g2 rdf:type dec:verbatimWorld .
-                    </fv-sparql>
-                    <p class="expect">
-                        g1 and g2 appear as written.
-                        The default graph has entityX as A and B, <b>not</b> C.
-                    </p>
-                </fv-collapse>
-                <fv-collapse id="alphabet-doxastic" heading="A3 - Doxastic example" collapsed>
-                    <p class="comment">
-                        g1 is shared. g3 is doxastic: it draws only local inferences.
-                    </p>
-                    <fv-sparql>
-    GRAPH ex:g1 { ex:entityX rdf:type ex:A . } 
-    ex:g1 rdf:type dec:sharedWorld .
-
-    ex:A rdfs:subClassOf ex:B .
-    GRAPH ex:g3 { ex:A rdfs:subClassOf ex:D . } 
-    ex:g3 rdf:type dec:doxasticWorld .
-                    </fv-sparql>
-                    <p class="expect">
-                        g3 has entityX as A and D, <b>not</b> B.
-                        The default graph has it as A and B, <b>not</b> D.
-                    </p>
-                </fv-collapse>
-                <fv-collapse id="alphabet-epistemic" heading="A4 - Epistemic example" collapsed>
-                    <p class="comment">
-                        g1 is shared. g4 is epistemic: its content passes into the default graph.
-                    </p>
-                    <fv-sparql>
-    GRAPH ex:g1 { ex:entityX rdf:type ex:A . } 
-          ex:g1 rdf:type dec:sharedWorld .
-
-    ex:A rdfs:subClassOf ex:B .
-    GRAPH ex:g4 { ex:A rdfs:subClassOf ex:E . } 
-          ex:g4 rdf:type dec:epistemicWorld .
-                    </fv-sparql>
-                    <p class="expect">
-                        g4 has entityX as A and E, <b>not</b> B.
-                        The default graph has it as A, B and E.
-                    </p>
-                </fv-collapse>
-                <fv-collapse id="alphabet-conjectural" heading="A5 - Conjectural example" collapsed>
-                    <p class="comment">
-                        g1 is shared. g5 is conjectural: it receives the default graph and gives nothing back.
-                    </p>
-                    <fv-sparql>
-    GRAPH ex:g1 { ex:entityX rdf:type ex:A . } 
-    ex:g1 rdf:type dec:sharedWorld .
-
-    ex:A rdfs:subClassOf ex:B .
-    GRAPH ex:g5 { ex:A rdfs:subClassOf ex:F . } 
-    ex:g5 rdf:type dec:conjecturalWorld .
-                    </fv-sparql>
-                    <p class="expect">
-                        g5 has entityX as A, B and F.
-                        The default graph has it only as A and B.
-                    </p>
-                </fv-collapse>
-        </fv-collapse>
-        <fv-collapse id="zoology" heading="Zoology" collapsed>
-            <p class="comment">Animal species, and what different people think about them.</p>
-            <fv-collapse id="zoology-named" heading="Z1 - The complete zoo" collapsed>
-                <p class="comment">Facts and opinions about animals: some known to all, some held by one person only.</p>
-                <fv-sparql>
-:Dog rdfs:subClassOf :Mammal.
-
-:aristotle :found :discovery.
-GRAPH :discovery {
-    # Aristotle was the first to point out 
-    # that whales are mammals
-    :Whale rdfs:subClassOf :Mammal.
-}
-
-:bruce :believes :mistakenKnowledge.
-GRAPH :mistakenKnowledge {
-    # Bruce thinks that whales are fishes. 
-    # Bruce is mistaken.
-    :Whale rdfs:subClassOf :Fish.
-}
-
-:catherine :suggests :hypothesis.
-GRAPH :hypothesis {
-    # Catherine supposes that dragons are reptiles. 
-    # We do not know if she is right.
-    :Dragon rdfs:subClassOf :Reptile.
-}
-
-GRAPH :commonKnowledge {    
-    # We are all aware of these facts 
-    :Mammal rdfs:subClassOf :Animal.
-    :Fish rdfs:subClassOf :Animal.
-    :Reptile rdfs:subClassOf :Animal.
-
-    :lassie a :Dog.
-    :mobydick a :Whale.
-    :toothless a :Dragon.
-}
-
-:commonKnowledge rdf:type dec:sharedWorld. 
-:found a dec:epistemicPredicate.      
-:believes a dec:doxasticPredicate.      
-:suggests a dec:conjecturalPredicate. 
-                </fv-sparql>
-            </fv-collapse>
-            <fv-collapse id="dolphin" heading="Z2 - Dolphins (Verbatim graph)" collapsed>
-                <p class="comment">Alice says that dolphins are mammals.</p>
-                <fv-sparql>
-:Flipper a zoo:Dolphin.
-zoo:Mammal rdfs:subClassOf zoo:Animal.
-
-:alice :says :g1.
-GRAPH :g1 { zoo:Dolphin rdfs:subClassOf zoo:Mammal. } 
-:says a dec:verbatimPredicate.
-                </fv-sparql>
-                <p class="expect">
-                    Mammals are animals, but Alice does <b>not</b> say that dolphins are animals.
-                    A verbatim world draws no inferences: it holds only what was said.
-                </p>
-            </fv-collapse>
-            <fv-collapse id="dog" heading="Z3 - Whales - the naive belief (Doxastic graph)" collapsed>
-                <p class="comment">Bruce is no expert in zoology and believes that whales are fish.</p>
-                <fv-sparql>
-GRAPH :g2 { zoo:Whale rdfs:subClassOf zoo:Fish. } 
-:bruce :believes :g2.
-
-zoo:Whale rdfs:subClassOf zoo:Mammal
-
-GRAPH :shared {
-    :mobydick a zoo:Whale.
-}
-:shared a dec:sharedWorld .
-
-:believes a dec:doxasticPredicate .
-rdf:subject dec:closedFor rdfs:subClassOf
-</fv-sparql>
-                <p class="expect">
-                    Moby Dick is a whale in the shared world <code>:shared</code>, so in reality and in Bruce's world.
-                    In Bruce's world he is also a fish.
-                    Every world is closed for <code>rdfs:subClassOf</code>, so Bruce's world disagrees with reality and is delusional.
-                 </p>
-            </fv-collapse>
-            <fv-collapse id="cat" heading="Z4 - Whales - the truth is out! (Epistemic graph)" collapsed>
-                <p class="comment">Catherine knows that whales are mammals.</p>
-                <fv-sparql>
-GRAPH :g2 { zoo:Whale rdfs:subClassOf zoo:Mammal. } 
-:catherine :knows :g2.
-
-:knows a dec:epistemicPredicate .
-
-GRAPH :shared {
-    :mobydick a zoo:Whale.
-    zoo:Fish rdfs:subClassOf zoo:Animal.
-    zoo:Mammal rdfs:subClassOf zoo:Animal.
-}
-:shared a dec:sharedWorld .
-                </fv-sparql>
-                <p class="expect">
-                    Moby Dick is a whale in the shared world <code>:shared</code>.
-                    What Catherine knows becomes fact, so in reality he is a whale, a mammal and an animal.
-                </p>
-            </fv-collapse>
-            <fv-collapse id="dragon" heading="Z5 - Dragon (Conjectural graph)" collapsed>
-                <p class="comment">Dragons are fictional, so nobody knows what class they belong to. David supposes that they are reptiles.</p>
-                <fv-sparql>
-:Toothless a zoo:Dragon.
-zoo:Dragon rdfs:subClassOf zoo:ImaginaryBeing.
-zoo:Reptile rdfs:subClassOf zoo:Animal.
-
-GRAPH :g4 { zoo:Dragon rdfs:subClassOf zoo:Reptile. } 
-:g4 a dec:conjecturalWorld.
-:david :supposes :g4.
-                </fv-sparql>
-                <p class="expect">
-                    In reality Toothless is only a fictitious being. In David's hypothesis he is also a reptile and an animal.
-                </p>
-            </fv-collapse>
-            <fv-collapse id="dragon-predicate" heading="Z6 - Dragon (different syntax using DEC predicate)" collapsed>
-                <p class="comment">The same as Z5, with the type of the world given by the predicate <tt>:supposes</tt>.</p>
-                <fv-sparql>
-:supposes a dec:conjecturalPredicate.
-:Toothless a zoo:Dragon.
-zoo:Dragon rdfs:subClassOf zoo:ImaginaryBeing.
-zoo:Reptile rdfs:subClassOf zoo:Animal.
-
-:david :supposes :g4.
-GRAPH :g4 { zoo:Dragon rdfs:subClassOf zoo:Reptile. } 
-                </fv-sparql>
-                <p class="expect">
-                    In reality Toothless is only a fictitious being. In David's hypothesis he is also a reptile and an animal.
-                </p>
-            </fv-collapse>
-            <fv-collapse id="dragon-reverse" heading="Z7 - Dragon (different syntax using reverse DEC predicate)" collapsed>
-                <p class="comment">The same as Z5, with the graph as subject of a reverse predicate: <tt>:g4 :isSuggestedBy :david</tt>.</p>
-                <fv-sparql>
-:isSuggestedBy a dec:conjecturalReversePredicate.
-:Toothless a zoo:Dragon.
-zoo:Dragon rdfs:subClassOf zoo:ImaginaryBeing.
-zoo:Reptile rdfs:subClassOf zoo:Animal.
-
-:g4 :isSuggestedBy :david.
-GRAPH :g4 { zoo:Dragon rdfs:subClassOf zoo:Reptile. } 
-                </fv-sparql>
-                <p class="expect">
-                    In reality Toothless is only a fictitious being. In David's hypothesis he is also a reptile and an animal.
-                </p>
-            </fv-collapse>
-            <fv-collapse id="dragon-tripleterm" heading="Z8 - Dragon (different syntax using a triple term)" collapsed>
-                <p class="comment">The same as Z5, with the conjecture written as an RDF 1.2 triple term instead of a named graph.</p>
-                <fv-sparql>
-:supposes a dec:conjecturalPredicate.
-:Toothless a zoo:Dragon.
-zoo:Dragon rdfs:subClassOf zoo:ImaginaryBeing.
-zoo:Reptile rdfs:subClassOf zoo:Animal.
-
-:david :supposes << zoo:Dragon rdfs:subClassOf zoo:Reptile >>.
-                </fv-sparql>
-                <p class="expect">
-                    In reality Toothless is only a fictitious being. In David's hypothesis he is also a reptile and an animal,
-                    written as triple terms quoted by David, such as
-                    <tt>:david :supposes &lt;&lt; :Toothless a zoo:Reptile &gt;&gt;</tt> and
-                    <tt>:david :supposes &lt;&lt; :Toothless a zoo:Animal &gt;&gt;</tt>.
-                </p>
-            </fv-collapse>
-        </fv-collapse>
-        <fv-collapse id="Superman" heading="Superman's paradox" collapsed>
-            <p class="comment">Lois Lane thinks that Superman can fly, and Superman is Clark Kent. These examples show when DEC concludes that she thinks Clark Kent can fly too.</p>
-            <fv-collapse id="Superman-base-rdfstar" heading="S1 - Superman's problem (rdf-star)" collapsed>
-                <p class="comment">Lois's thought is an rdf-star triple, and the predicate <tt>:thinks</tt> is not declared.</p>
-                <fv-sparql>
-:superman owl:sameAs :clarkkent.
-:loislane :thinks << :superman :can :fly >>.
-                </fv-sparql>
-                <p class="expect">No world is created and the triple stays plain content.
-                    The reasoner adds <tt>:clarkkent owl:sameAs :superman</tt>,
-                    but there is no <tt>&lt;&lt; :clarkkent :can :fly &gt;&gt;</tt>: no paradox. </p>
-            </fv-collapse>
-            <fv-collapse id="Superman-doxastic" heading="S2 - Superman's problem (rdf-star - doxastic)" collapsed>
-                <p class="comment">The same, with <tt>:thinks</tt> declared doxastic: Lois's thoughts form a world separate from reality.</p>
-                <fv-sparql>
-:superman owl:sameAs :clarkkent.
-:loislane :thinks << :superman :can :fly >>.
-:thinks a dec:doxasticPredicate.
-</fv-sparql>
-<p class="expect">Nothing passes between reality and Lois's world: no paradox.
-</p>
-            </fv-collapse>
-            <fv-collapse id="Superman-conjectural" heading="S3 - Superman's problem  (rdf-star - conjectural)" collapsed>
-                <p class="comment">The same, with <tt>:thinks</tt> declared conjectural: Lois's thoughts are conjectures.</p>
-                <fv-sparql>
-:superman owl:sameAs :clarkkent.
-:loislane :thinks << :superman :can :fly >>.
-:thinks a dec:conjecturalPredicate.
-                </fv-sparql>
-<p class="expect">Lois is concluded to think that Clark Kent can fly: the paradox appears.
-</p>
-            </fv-collapse>
-            <fv-collapse id="Superman-subclass-base" heading="S4 - A different Superman's problem (not a referential problem)" collapsed>
-                <p class="comment">As S1, with a subclass instead of <tt>owl:sameAs</tt>: a SuperHero is a fictional being, and Lois thinks that Superman is a SuperHero.</p>
-                <fv-sparql>
-:SuperHero rdfs:subClassOf :FictionalBeing.
-:loislane :thinks << :superman a :SuperHero >>
-                </fv-sparql>
-                <p class="expect">No world is created and the triple stays plain content, so the subclass axiom is not applied inside it: no paradox. </p>
-            </fv-collapse>
-            <fv-collapse id="Superman-subclass-doxastic" heading="S5 - A different Superman's problem (rdf-star - doxastic)" collapsed>
-                <p class="comment">The same as S4, with <tt>:thinks</tt> declared doxastic.</p>
-                <fv-sparql>
-:thinks a dec:doxasticPredicate.
-:SuperHero rdfs:subClassOf :FictionalBeing.
-:loislane :thinks << :superman a :SuperHero >>
-                </fv-sparql>
-            </fv-collapse>
-            <fv-collapse id="Superman-subclass-conjectural" heading="S6 - A different Superman's problem (rdf-star - conjectural)" collapsed>
-                <p class="comment">The same as S4, with <tt>:thinks</tt> declared conjectural.</p>
-                <fv-sparql>
-:thinks a dec:conjecturalPredicate.
-:SuperHero rdfs:subClassOf :FictionalBeing.
-:loislane :thinks << :superman a :SuperHero >>
-                </fv-sparql>
-                <p class="expect">Lois thinks that Superman is a fictional being: reality enters her conjecture, and the paradox appears. </p>
-            </fv-collapse>
-<!--
-            <fv-collapse id="Superman-base-reification" heading="S7 - Superman's problem (reification - verbatim)" collapsed>
-                <p class="comment">This is the usual representation of the paradox of Superman using a reification syntax. </p>
-                <fv-sparql>
-:superman owl:sameAs :clarkkent.
-:loislane :thinks :S1.
-:S1 rdf:type rdf:Statement.
-:S1 rdf:subject :superman. 
-:S1 rdf:predicate :can.
-:S1 rdf:object :fly.
-                </fv-sparql>
-                <p class="expect">One may be tempted to deduce that Lois Lane thinks that Clark Kent can fly. 
-                    Yet, by default we treat rdf-star statements as verbatim, there is no inference and no paradox here. </p>
-            </fv-collapse>
-        -->
-            <fv-collapse id="Superman-base-named" heading="S8 - Superman's problem (named graph)" collapsed>
-                <p class="comment">As S1, with Lois's thought written as a named graph, <tt>:S1</tt>.</p>
-                <fv-sparql>
-:superman owl:sameAs :clarkkent.
-:loislane :thinks :S1 
-GRAPH :S1 {
-    :superman :can :fly.
-}
-                </fv-sparql>
-                <p class="expect">No world is created, because <tt>:thinks</tt> is not declared, and the graph <tt>:S1</tt> stays plain content: no paradox. </p>
-            </fv-collapse>
-        </fv-collapse>
-        <fv-collapse id="humanities" heading="Issues in the Humanities" collapsed>
-            <fv-collapse id="Shakespeare" heading="H1 - Shakespeare authorship question" collapsed>
-                <p class="comment"><span class="decoration">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/5/5d/ShakespeareCandidates1.jpg">
-                    </span>
-                    Many people have attributed Shakespeare's plays to other authors, alone or in groups.
-                    Most scholars reject all of them (<a href="https://en.wikipedia.org/wiki/Shakespeare_authorship_question" target="_blank">Wikipedia</a>).
-                </p>
-                <fv-sparql>
-# Attribution assignments 
-ex:tradition ex:believes ex:OnlyShakespeare.
-ex:DeliaBacon ex:suggests ex:LittleClique.
-ex:GilbertSlater ex:proposes ex:SevenAuthors.
-[] ex:suggests ex:OxfordSyndicate.
-
-ex:WilliamHenrySmith ex:proposes ex:OnlyBacon.
-ex:JThomasLooney ex:discusses ex:OnlyDeVere.
-ex:WilburZeigler ex:proposes ex:OnlyMarlowe.
-ex:JamesGreenstreet ex:proposes ex:OnlyStanley. 
-ex:scholars ex:accept ex:OnlyShakespeare.  
-
-ex:believes rdf:type dec:doxasticPredicate.
-ex:suggests rdf:type dec:doxasticPredicate.
-ex:proposes rdf:type dec:doxasticPredicate.
-ex:discusses rdf:type dec:doxasticPredicate.
-ex:accept rdf:type dec:epistemicPredicate.
-ex:EverybodyAgreesThat rdf:type dec:sharedWorld. 
-[] dec:verifyDisagreements true.
-
-
-# Attributions
-GRAPH ex:OnlyShakespeare {
-    ex:Hamlet rdf:type ex:SingleAuthorWork.
-    ex:Hamlet ex:author ex:Shakespeare.
-}
-GRAPH ex:LittleClique {
-    ex:Hamlet rdf:type ex:MultipleAuthorWork.
-    ex:Hamlet ex:author ex:WalterRaleigh.
-    ex:Hamlet ex:author ex:FrancisBacon.
-    ex:Hamlet ex:author ex:EdmundSpenser.
-    ex:Hamlet ex:author ex:LordBuckhurst.
-    ex:Hamlet ex:author ex:EdwardDeVere.
-}
-
-GRAPH ex:SevenAuthors {
-    ex:Hamlet rdf:type ex:MultipleAuthorWork.
-    ex:Hamlet ex:author ex:FrancisBacon.
-    ex:Hamlet ex:author ex:EdwardDeVere.
-    ex:Hamlet ex:author ex:WalterRaleigh.
-    ex:Hamlet ex:author ex:WilliamStanley.
-    ex:Hamlet ex:author ex:ChristopherMarlowe.
-    ex:Hamlet ex:author ex:MarySidney.
-    ex:Hamlet ex:author ex:RogerManners.
-}
-
-GRAPH ex:OxfordSyndicate {
-    ex:Hamlet rdf:type ex:MultipleAuthorWork.
-    ex:Hamlet ex:author ex:EdwardDeVere.
-    ex:Hamlet ex:author ex:FrancisBacon.
-    ex:Hamlet ex:author ex:RogerManners.
-    ex:Hamlet ex:author ex:WilliamHerbert.
-    ex:Hamlet ex:author ex:MarySidney.
-    ex:Hamlet ex:author ex:ChristopherMarlowe.
-    ex:Hamlet ex:author ex:RobertGreene.
-    ex:Hamlet ex:author ex:ThomasNashe.
-}
-GRAPH ex:OnlyBacon {
-    ex:Hamlet rdf:type ex:SingleAuthorWork.
-    ex:Hamlet ex:author ex:FrancisBacon.
-}
-GRAPH ex:OnlyDeVere {
-    ex:Hamlet rdf:type ex:SingleAuthorWork.
-    ex:Hamlet ex:author ex:EdwardDeVere.
-}
-GRAPH ex:OnlyMarlowe {
-    ex:Hamlet rdf:type ex:SingleAuthorWork.
-    ex:Hamlet ex:author ex:ChristopherMarlowe.
-}
-GRAPH ex:OnlyStanley {
-    ex:Hamlet rdf:type ex:SingleAuthorWork.
-    ex:Hamlet ex:author ex:WilliamStanley.
-}
-
-# Shared knowledge
-GRAPH ex:EverybodyAgreesThat {
-    ex:Hamlet rdf:type ex:Play.
-    ex:Play rdfs:subClassOf ex:Work.
-    ex:Author rdfs:subClassOf ex:Person. 
-
-    ex:ChristopherMarlowe rdf:type ex:Author.
-    ex:EdwardDeVere rdf:type ex:Author.
-    ex:EdmundSpenser rdf:type ex:Author.
-    ex:FrancisBacon rdf:type ex:Author.
-    ex:LordBuckhurst rdf:type ex:Author.
-    ex:MarySidney rdf:type ex:Author.
-    ex:RobertGreene rdf:type ex:Author.
-    ex:RogerManners rdf:type ex:Author.
-    ex:Shakespeare rdf:type ex:Author.
-    ex:ThomasNashe rdf:type ex:Author.
-    ex:WalterRaleigh rdf:type ex:Author.
-    ex:WilliamHerbert rdf:type ex:Author.
-    ex:WilliamStanley rdf:type ex:Author.
-    
-    ex:Author owl:AllDifferent [
-        owl:distinctMembers (
-            ex:ChristopherMarlowe
-            ex:EdwardDeVere
-            ex:EdmundSpenser
-            ex:FrancisBacon
-            ex:LordBuckhurst
-            ex:MarySidney
-            ex:RobertGreene
-            ex:RogerManners
-            ex:Shakespeare
-            ex:ThomasNashe
-            ex:WalterRaleigh
-            ex:WilliamHerbert
-            ex:WilliamStanley
-        )
-    ] .
-    ex:SingleAuthorWork rdfs:subClassOf ex:Work ;
-        rdfs:subClassOf [
-            rdf:type owl:Restriction ;
-            owl:onProperty ex:author ;
-            owl:cardinality "1"^^xsd:nonNegativeInteger
-        ] .
-    ex:MultipleAuthorWork rdfs:subClassOf ex:Work ;
-        rdfs:subClassOf [
-            rdf:type owl:Restriction ;
-            owl:onProperty ex:author ;
-            owl:minCardinality "2"^^xsd:nonNegativeInteger
-        ] .
-}
-</fv-sparql>
-            </fv-collapse>
-            <fv-collapse id="SalvatorMundi" heading="H2 - The attribution of the Salvator Mundi" collapsed>
-                <p class="comment"><span class=""decoration">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Leonardo_da_Vinci%2C_Salvator_Mundi%2C_c.1500%2C_oil_on_walnut%2C_45.4_%C3%97_65.6_cm.jpg/330px-Leonardo_da_Vinci%2C_Salvator_Mundi%2C_c.1500%2C_oil_on_walnut%2C_45.4_%C3%97_65.6_cm.jpg">
-                    </span>
-                    Sold in 1958 as a work by Boltraffio, the Salvator Mundi was sold in 2017 as a Leonardo for 450 million dollars.
-                    Scholars are divided: full attribution to Leonardo, partial attribution, or rejection
-                    (<a href="https://en.wikipedia.org/wiki/Salvator_Mundi_(Leonardo)" target="_blank">Wikipedia</a>).
-                </p>
-                <fv-sparql>
-# Attribution assignments 
-ex:earlyTradition ex:suggests ex:OnlyLuini.
-ex:lateTradition ex:suggests ex:OnlyBoltraffio.
-
-ex:Modestini ex:believes ex:OnlyLeonardo. 
-ex:Penny ex:believes ex:OnlyLeonardo. 
-ex:Kemp ex:believes ex:OnlyLeonardo. 
-ex:Isaacson ex:believes ex:OnlyLeonardo. 
-ex:Hall ex:believes ex:OnlyLeonardo. 
-
-ex:Bambach ex:suggests ex:BoltraffioLeonardo. 
-ex:Landrus ex:suggests ex:LuiniLeonardo. 
-ex:Zoellner ex:suggests ex:PupilModestini.
-ex:Franck ex:believes ex:BoltraffioSalai.
-ex:Daley ex:suggests ex:NotLeonardo. 
-
-# Attributions
-GRAPH ex:OnlyLeonardo {
-    ex:SalvatorMundi rdf:type ex:SingleAuthorWork.
-    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
-}
-GRAPH ex:OnlyLuini {
-    ex:SalvatorMundi rdf:type ex:SingleAuthorWork.
-    ex:SalvatorMundi ex:author ex:Luini.
-}
-GRAPH ex:OnlyBoltraffio {
-    ex:SalvatorMundi rdf:type ex:SingleAuthorWork.
-    ex:SalvatorMundi ex:author ex:Boltraffio.
-}
-
-GRAPH ex:BoltraffioLeonardo {
-    ex:SalvatorMundi rdf:type ex:MultipleAuthorWork.
-    ex:SalvatorMundi ex:author ex:Boltraffio.
-    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
-}
-
-GRAPH ex:LuiniLeonardo {
-    ex:SalvatorMundi rdf:type ex:MultipleAuthorWork.
-    ex:SalvatorMundi ex:author ex:Luini.
-    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
-}
-
-GRAPH ex:PupilModestini {
-    ex:SalvatorMundi rdf:type ex:MultipleAuthorWork.
-    ex:SalvatorMundi ex:author [
-        owl:differentFrom ex:LeonardoDaVinci 
-    ].
-    ex:SalvatorMundi ex:author ex:DwyerModestini.
-}
-
-GRAPH ex:BoltraffioSalai {
-    ex:SalvatorMundi rdf:type ex:MultipleAuthorWork.
-    ex:SalvatorMundi ex:author ex:Boltraffio.
-    ex:SalvatorMundi ex:author ex:Salai.
-}
-
-GRAPH ex:NotLeonardo {
-    ex:SalvatorMundi ex:author [
-        owl:differentFrom ex:LeonardoDaVinci 
-    ].
-}
-
-# Shared knowledge
-GRAPH ex:EverybodyAgreesThat {
-    ex:SalvatorMundi rdf:type ex:painting.
-    ex:LeonardoDaVinci rdf:type ex:Artist.
-    ex:Boltraffio rdf:type ex:Artist.
-    ex:Luini rdf:type ex:Artist.
-    ex:Salai rdf:type ex:Artist.
-    ex:DwyerModestini rdf:type ex:Artist.
-    ex:Artist owl:AllDifferent [
-        owl:distinctMembers (
-            ex:LeonardoDaVinci
-            ex:Boltraffio
-            ex:Luini
-            ex:Salai
-            ex:DwyerModestini
-        )
-    ] .
-    ex:SingleAuthorWork rdfs:subClassOf ex:Painting ;
-        rdfs:subClassOf [
-            rdf:type owl:Restriction ;
-            owl:onProperty ex:author ;
-            owl:cardinality "1"^^xsd:nonNegativeInteger
-        ] .
-    ex:MultipleAuthorWork rdfs:subClassOf ex:Painting ;
-        rdfs:subClassOf [
-            rdf:type owl:Restriction ;
-            owl:onProperty ex:author ;
-            owl:minCardinality "2"^^xsd:nonNegativeInteger
-        ] .
-
-}
-
-ex:thinks rdf:type dec:doxasticPredicate.
-ex:believes rdf:type dec:doxasticPredicate.
-ex:suggests rdf:type dec:doxasticPredicate.
-ex:EverybodyAgreesThat rdf:type dec:sharedWorld. 
-</fv-sparql>
-            </fv-collapse>
-            <fv-collapse id="HadriansWall" heading="H3 - Hadrian's Wall" collapsed>
-                <p class="comment"><span class="decoration">
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/0/0d/E-codices_bke-0047_001v_medium_%28cropped%29.jpg">
-                    </span>
-                    For centuries a Roman wall in northern Britain was attributed to Septimius Severus. In 1840 John Hodgson
-                    showed, in a footnote 173 pages long, that Hadrian built it, and his attribution was accepted
-                    (<a href="https://forums.forteana.org/index.php?threads/the-longest-and-most-consequential-footnote-in-history.69871/" target="_blank">Forteana</a>).</p>
-                <fv-sparql>
-# Attribution assignments 
-GRAPH :S1 { 
-    :Wall :creator :Hadrian.
-    :Wall :inception "122"^^xsd:gYear.
-}
-:S1 prov:wasAttributedTo :Hodgson;
-    prov:wasDerivedFrom :HistoryOfNorthumbria.
-
-GRAPH :S2 {
-    :Wall :creator :Severus.
-    :Wall :inception "189"^^xsd:gYear.
-}
-:S2 prov:wasAttributedTo :Bede;
-    prov:wasDerivedFrom :HistoriaEcclesiastica.
-
-prov:wasAttributedTo a dec:doxasticReversePredicate. 
-:S1 a dec:epistemicWorld. 
-:facts a dec:sharedWorld. 
-
-# Shared knowledge
-GRAPH :facts {
-    :Wall a :manMadeThing.
-    :Severus a :romanEmperor.
-    :Hadrian a :romanEmperor.
-    :Severus owl:differentFrom :Hadrian.
-
-    :romanEmperor rdfs:subClassOf :Person. 
-    :creator a owl:FunctionalProperty.
-    :inception a owl:FunctionalProperty.
-}
-</fv-sparql>
-            </fv-collapse>
-            <fv-collapse id="CigniBalaka" heading="H4 - Albano Carrisi vs. Michael Jackson" collapsed>
-                <div class="comment">
-                    <div class="linkList">
-                        <ul>
-                            <li><a href="https://www.youtube.com/watch?v=JlQewzn5IU8" target="video">I cigni di Balakà (Albano Carrisi - 1987)</a></li>
-                            <li><a href="https://www.youtube.com/watch?v=jQY_QL_wvQU" target="video">Will You Be There (Michael Jackson - 1993)</a></li>
-                            <li><a href="https://www.youtube.com/watch?v=bAw4cblnJoE" target="video">Bless You for Being an Angel (Ink Spots - 1939)</a></li>
-                        </ul>
-                    </div>
-                    Albano Carrisi sued Michael Jackson, saying that "Will You Be There" copied his "I cigni di Balaka".
-                    On appeal, Jackson showed that both derive from an older song, and the court ruled in his favour
-                    (<a href="https://en.wikipedia.org/wiki/Will_You_Be_There" target="_blank">Wikipedia</a>).
-                </div>
-                <fv-sparql>
-# Attribution assignments 
-:CigniInfluencesWillYou prov:wasAttributedTo :AlbanoCarrisi.
-:BlessYouInfluencesBoth prov:wasAttributedTo :MichaelJacksons.
-:AppellateCourtOfMilan dbo:sentences :BlessYouInfluencesBoth. 
-prov:wasAttributedTo rdf:type dec:doxasticReversePredicate.
-dbo:sentences rdf:type dec:epistemicPredicate. 
-ex:EverybodyAgreesThat a dec:sharedWorld.
-
-# Attributions
-GRAPH :CigniInfluencesWillYou {
-	:cigniDiBalaka dbo:recorded "1987". 
-	:willYouBeThere dbo:recorded "1993".
-	:willYouBeThere dbo:influencedBy :cigniDiBalaka. 
-} 
-GRAPH :BlessYouInfluencesBoth {
-	:cigniDiBalaka dbo:recorded "1987". 
-	:willYouBeThere dbo:recorded "1993".
-	:blessYouForBeingAnAngel dbo:recorded "1939". 
-	:cigniDiBalaka dbo:influencedBy :blessYouForBeingAnAngel .
-	:willYouBeThere dbo:influencedBy :blessYouForBeingAnAngel .
-} 
-
-# Shared knowledge
-GRAPH ex:EverybodyAgreesThat {
-	:cigniDiBalaka a dbo:Song.
-	:willYouBeThere a dbo:Song.
-	:blessYouForBeingAnAngel a dbo:Song.
-	dbo:influencedBy rdf:type owl:AntisymmetricProperty .
-}
-</fv-sparql>
-            </fv-collapse>
-            <fv-collapse id="Valla" heading="H5 - The Donation of Constantine" collapsed>
-                <p class="comment"><span class="decoration" style="max-width: 30% !important;">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/The_Donation_of_Constantine%2C_page_318.jpg/800px-The_Donation_of_Constantine%2C_page_318.jpg"></span> 
-                    The <i>Donation of Constantine</i> is a supposed 4th-century decree giving Rome to the Pope.
-                    In the 15th century Lorenzo Valla showed that it is a forgery, and this is now settled.
-                </p>
-                <fv-sparql>
-    prov:wasAttributedTo a dec:doxasticReversePredicate.
-    prov:wasDerivedFrom a dec:epistemicReversePredicate. 
-    
-    << :donation_of_Constantine dc:creator :Emperor_constantine >> 
-        prov:wasAttributedTo :self_statement_of_document .
-    
-    << :donation_of_Constantine dc:date :circa_306-337_ad >> 
-        prov:wasAttributedTo :self_statement_of_document .
-    
-    << :donation_of_Constantine dc:coverage :rome >> 
-        prov:wasAttributedTo :self_statement_of_document .
-    
-    << :donation_of_Constantine rdf:type :Forgery >> 
-        prov:wasDerivedFrom :treatise_by_lorenzo_valla .
-    
-    << :donation_of_Constantine dc:date :8th_century >> 
-        prov:wasDerivedFrom :treatise_by_lorenzo_valla .
-    
-    << :donation_of_Constantine :intendedTo :assert_political_authority >> 
-        prov:wasDerivedFrom :treatise_by_lorenzo_valla .
-    </fv-sparql>
-    <p class="expect">
-        <tt>prov:wasDerivedFrom</tt> is epistemic, so Valla's statements are treated as true.
-    </p>
-            </fv-collapse>
-    
-        </fv-collapse>  
-    </fv-collapse>
     <fv-collapse id="engines" heading="The same data, five reasoners">
         <div class="comment">
             <p>The same data about a dog and its mothers, read by five reasoners: RDFS, RDFS with SHACL, OWL Micro,
@@ -2673,238 +2908,3 @@ zoo:DogShape a sh:NodeShape ; sh:targetClass zoo:Dog ; sh:property [ sh:path zoo
             </p>
         </fv-collapse>
     </fv-collapse>
-    <fv-collapse id="disagreements" heading="Disagreements">
-        <div class="comment">
-            <p>Two worlds disagree when they cannot both be true. A world that disagrees with reality is delusional.
-            Disagreements are found with a reasoner and <code>dec:checkInconsistencies</code>, or with <code>dec:closedFor</code>.</p>
-        </div>
-        <fv-collapse id="alphabet1" heading="A8 - Disagreements about letters" collapsed>
-            <p class="comment">Shared world g1 says that entity is of type A and that B and C are disjoint.
-                World g2 believes that A is a subclass of B; world g3 knows that A is a subclass of C.</p>
-            <fv-sparql>
-GRAPH ex:g1 { 
-    ex:entity rdf:type ex:A . 
-    ex:B owl:disjointWith ex:C.
-} 
-GRAPH ex:g2 { ex:A rdfs:subClassOf ex:B . } 
-GRAPH ex:g3 { ex:A rdfs:subClassOf ex:C . }
-
-[] dec:checkInconsistencies true.
-
-ex:g1 rdf:type dec:sharedWorld .
-ex:g2 rdf:type dec:doxasticWorld .
-ex:g3 rdf:type dec:epistemicWorld .
-</fv-sparql>
-            <p class="expect">
-g2 and g3 disagree: together they would make entity both B and C.
-g3 is epistemic, so its statements are facts, and g2 disagrees with reality: it is delusional.
-            </p>
-        </fv-collapse>
-
-
-        <fv-collapse id="whale3" heading="Z9 - Disagreements about whales - with dec:checkInconsistencies" collapsed>
-            <p class="comment">A whale is a mammal, and no mammal is a fish. Moby Dick is a whale. Bruce believes that whales are fish.</p>
-            <fv-sparql>
-zoo:Whale rdfs:subClassOf zoo:Mammal .
-zoo:Fish owl:disjointWith zoo:Mammal .
-
-GRAPH :fallacy { zoo:Whale rdfs:subClassOf zoo:Fish. } 
-:bruce :believes :fallacy.
-
-GRAPH :shared {  :mobydick a zoo:Whale. }
-
-:believes a dec:doxasticPredicate .
-:shared a dec:sharedWorld .
-
-[] dec:checkInconsistencies true.
-</fv-sparql>
-            <p class="expect">Moby Dick is a whale, so a mammal. In Bruce's world he is a fish.
-                Bruce's world disagrees with reality and is delusional.
-             </p>
-        </fv-collapse>
-        <fv-collapse id="whale4" heading="Z10 - Disagreements about whales - with dec:closedFor" collapsed>
-            <p class="comment">No inconsistency rules are needed here: <code>rdf:subject dec:closedFor rdfs:subClassOf</code> says that
-                worlds giving different superclasses to the same class disagree. Aristotle found that whales are mammals; Bruce believes they are fish.
-            </p>
-            <fv-sparql>
-GRAPH :fallacy { zoo:Whale rdfs:subClassOf zoo:Fish. } 
-:bruce :believes :fallacy.
-
-:aristotle :found :discovery.
-GRAPH :discovery { zoo:Whale rdfs:subClassOf zoo:Mammal. }
-
-GRAPH :shared { :mobydick a zoo:Whale. }
-:shared a dec:sharedWorld .
-
-:believes a dec:doxasticPredicate .
-:found a dec:epistemicPredicate. 
-
-rdf:subject dec:closedFor rdfs:subClassOf
-</fv-sparql>
-            <p class="expect">
-Aristotle's discovery and Bruce's belief both give a superclass to whales, so they disagree.
-Aristotle's is epistemic, hence true, and Bruce's world is delusional.
-             </p>
-        </fv-collapse>
-        <fv-collapse id="SalvatorMundi-disagreements" heading="H6 - Disagreements about the Salvator Mundi" collapsed>
-            <p class="comment">The Salvator Mundi of H2, now with <code>dec:closedFor ex:author</code>:
-                two worlds that name different authors for the painting disagree.
-            </p>
-            <fv-sparql>
-rdf:subject dec:closedFor ex:author. 
-
-# Attribution assignments 
-ex:earlyTradition ex:suggests ex:OnlyLuini.
-ex:lateTradition ex:suggests ex:OnlyBoltraffio.
-
-ex:Modestini ex:believes ex:OnlyLeonardo. 
-ex:Penny ex:believes ex:OnlyLeonardo. 
-ex:Kemp ex:believes ex:OnlyLeonardo. 
-ex:Isaacson ex:believes ex:OnlyLeonardo. 
-ex:Hall ex:believes ex:OnlyLeonardo. 
-
-ex:Bambach ex:suggests ex:BoltraffioLeonardo. 
-ex:Landrus ex:suggests ex:LuiniLeonardo. 
-ex:Zoellner ex:suggests ex:PupilModestini.
-ex:Franck ex:believes ex:BoltraffioSalai.
-ex:Daley ex:suggests ex:NotLeonardo. 
-
-# Attributions
-GRAPH ex:OnlyLeonardo   { ex:SalvatorMundi ex:author ex:LeonardoDaVinci. }
-GRAPH ex:OnlyLuini      { ex:SalvatorMundi ex:author ex:Luini. }
-GRAPH ex:OnlyBoltraffio { ex:SalvatorMundi ex:author ex:Boltraffio. }
-
-GRAPH ex:BoltraffioLeonardo {
-    ex:SalvatorMundi ex:author ex:Boltraffio.
-    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
-}
-
-GRAPH ex:LuiniLeonardo {
-    ex:SalvatorMundi ex:author ex:Luini.
-    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
-}
-
-GRAPH ex:PupilModestini {
-    ex:SalvatorMundi ex:author [
-        owl:differentFrom ex:LeonardoDaVinci 
-    ].
-    ex:SalvatorMundi ex:author ex:DwyerModestini.
-}
-
-GRAPH ex:BoltraffioSalai {
-    ex:SalvatorMundi ex:author ex:Boltraffio.
-    ex:SalvatorMundi ex:author ex:Salai.
-}
-
-GRAPH ex:NotLeonardo {
-    ex:SalvatorMundi ex:author [
-        owl:differentFrom ex:LeonardoDaVinci 
-    ].
-}
-
-ex:thinks rdf:type dec:doxasticPredicate.
-ex:believes rdf:type dec:doxasticPredicate.
-ex:suggests rdf:type dec:doxasticPredicate.
-</fv-sparql>
-            <p class="expect">There are several disagreements, but nobody has settled the question: there are no facts about the
-                authorship and no delusional world. Worlds that use a blank node for the author disagree with no one. </p>
-        </fv-collapse>        
-        <fv-collapse id="Shakespeare-disagreements" heading="H7 - Disagreements about Shakespeare authorship" collapsed>
-            <p class="comment">The Shakespeare question of H1, now with <code>dec:closedFor ex:author</code>.
-                Unlike in H6, the scholars have chosen a side: Shakespeare wrote the plays.
-            </p>
-            <fv-sparql>
-# Attribution assignments 
-ex:tradition ex:believes ex:OnlyShakespeare.
-ex:DeliaBacon ex:suggests ex:LittleClique.
-ex:GilbertSlater ex:proposes ex:SevenAuthors.
-[] ex:suggests ex:OxfordSyndicate.
-
-ex:WilliamHenrySmith ex:proposes ex:OnlyBacon.
-ex:JThomasLooney ex:discusses ex:OnlyDeVere.
-ex:WilburZeigler ex:proposes ex:OnlyMarlowe.
-ex:JamesGreenstreet ex:proposes ex:OnlyStanley. 
-ex:scholars ex:accept ex:OnlyShakespeare.  
-
-ex:believes rdf:type dec:doxasticPredicate.
-ex:suggests rdf:type dec:doxasticPredicate.
-ex:proposes rdf:type dec:doxasticPredicate.
-ex:discusses rdf:type dec:doxasticPredicate.
-ex:accept rdf:type dec:epistemicPredicate.
-
-rdf:subject dec:closedFor ex:author. 
-
-# Attributions
-GRAPH ex:OnlyShakespeare { ex:Hamlet ex:author ex:Shakespeare. }
-GRAPH ex:OnlyBacon   { ex:Hamlet ex:author ex:FrancisBacon. }
-GRAPH ex:OnlyDeVere  { ex:Hamlet ex:author ex:EdwardDeVere. }
-GRAPH ex:OnlyMarlowe { ex:Hamlet ex:author ex:ChristopherMarlowe. }
-GRAPH ex:OnlyStanley { ex:Hamlet ex:author ex:WilliamStanley. }
-
-GRAPH ex:LittleClique {
-    ex:Hamlet ex:author ex:WalterRaleigh.
-    ex:Hamlet ex:author ex:FrancisBacon.
-    ex:Hamlet ex:author ex:EdmundSpenser.
-    ex:Hamlet ex:author ex:LordBuckhurst.
-    ex:Hamlet ex:author ex:EdwardDeVere.
-}
-
-GRAPH ex:SevenAuthors {
-    ex:Hamlet ex:author ex:FrancisBacon.
-    ex:Hamlet ex:author ex:EdwardDeVere.
-    ex:Hamlet ex:author ex:WalterRaleigh.
-    ex:Hamlet ex:author ex:WilliamStanley.
-    ex:Hamlet ex:author ex:ChristopherMarlowe.
-    ex:Hamlet ex:author ex:MarySidney.
-    ex:Hamlet ex:author ex:RogerManners.
-}
-
-GRAPH ex:OxfordSyndicate {
-    ex:Hamlet ex:author ex:EdwardDeVere.
-    ex:Hamlet ex:author ex:FrancisBacon.
-    ex:Hamlet ex:author ex:RogerManners.
-    ex:Hamlet ex:author ex:WilliamHerbert.
-    ex:Hamlet ex:author ex:MarySidney.
-    ex:Hamlet ex:author ex:ChristopherMarlowe.
-    ex:Hamlet ex:author ex:RobertGreene.
-    ex:Hamlet ex:author ex:ThomasNashe.
-}
-</fv-sparql>
-<p class="expect">
-    The scholars' view is epistemic, so Shakespeare is the author of Hamlet in reality, and every other attribution
-    disagrees with reality and is delusional.
-</p>
-        </fv-collapse>
-        <fv-collapse id="Valla-disagreements" heading="H8 - Disagreement about the Donation of Constantine" collapsed>
-            <p class="comment">The Donation of Constantine of H5, now with <code>dec:closedFor</code> on <code>dc:creator</code> and <code>dc:date</code>.</p>
-            <fv-sparql>
-rdf:subject dec:closedFor dc:creator, dc:date . 
-prov:wasAttributedTo a dec:doxasticReversePredicate.
-prov:wasDerivedFrom a dec:epistemicReversePredicate. 
-
-<< :donation_of_Constantine dc:creator :Emperor_constantine >> 
-    prov:wasAttributedTo :self_statement_of_document .
-
-<< :donation_of_Constantine dc:date :circa_306-337_ad >> 
-    prov:wasAttributedTo :self_statement_of_document .
-
-<< :donation_of_Constantine dc:coverage :rome >> 
-    prov:wasAttributedTo :self_statement_of_document .
-
-<< :donation_of_Constantine rdf:type :Forgery >> 
-    prov:wasDerivedFrom :treatise_by_lorenzo_valla .
-
-<< :donation_of_Constantine dc:date :8th_century >> 
-    prov:wasDerivedFrom :treatise_by_lorenzo_valla .
-
-<< :donation_of_Constantine :intendedTo :assert_political_authority >> 
-    prov:wasDerivedFrom :treatise_by_lorenzo_valla .
-</fv-sparql>
-<p class="expect">
-    Valla's view is epistemic and the data are closed for <tt>dc:date</tt>, so the statements of the
-    document about itself disagree with Valla and are delusional.
-</p>
-        </fv-collapse>
-
-
-    </fv-collapse>  

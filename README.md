@@ -162,7 +162,8 @@ With the reasoner and the viewer running, open <http://localhost:3000>.
 1. The page has two sides: on one side the actions (five numbered chapters: About, Introduction, Examples, Append data,
    Query data), on the other the answer. On a narrow screen the two sides are shown one at a time with the buttons
    *Actions* and *Result* at the top.
-2. Open the chapter **03 Examples**. The section *Nesting, counterparts, circularity and direct assessments* has eight
+2. Open the chapter **03 Examples**. It has four sections; the first one, *Permeation and reasoning*, is open. Open the
+   third one, *Nesting, counterparts, circularity and direct assessments*: it has eight
    examples, each with a **Try** and an **Edit** button. Find **Z11 - Is Moby Dick a fish?** and press **Try**. The story:
    everybody knows that Moby Dick is a whale; Alice follows Aristotle, who found that whales are mammals; Bruce believes
    that whales are fish; Brian only says that Alice is wrong.
