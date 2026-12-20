@@ -153,9 +153,6 @@ public/fonts/
 *.woff2
 *.otf
 
-# Lock files - let users generate their own
-package-lock.json
-
 # IDE and editor files
 .vscode/
 .idea/

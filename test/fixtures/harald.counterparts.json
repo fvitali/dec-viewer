@@ -1,0 +1,86 @@
+{
+ "labels": [
+  {
+   "c": {
+    "type": "uri",
+    "value": "http://w3id.org/conjectures/counterpart/1ea2321923277b41"
+   },
+   "g": {
+    "type": "uri",
+    "value": "http://example.org/gazetteStory"
+   },
+   "l": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "http://example.org/gazetteStory according to http://example.org/Harald according to http://example.org/Gazette according to http://example.org/Harald"
+   }
+  },
+  {
+   "c": {
+    "type": "uri",
+    "value": "http://w3id.org/conjectures/counterpart/0b34cd7945d88eb6"
+   },
+   "g": {
+    "type": "uri",
+    "value": "http://example.org/haraldView"
+   },
+   "l": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "http://example.org/haraldView according to http://example.org/Gazette according to http://example.org/Harald"
+   }
+  },
+  {
+   "c": {
+    "type": "uri",
+    "value": "http://w3id.org/conjectures/counterpart/7521659265eed781"
+   },
+   "g": {
+    "type": "uri",
+    "value": "http://example.org/gazetteStory"
+   },
+   "l": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "http://example.org/gazetteStory according to http://example.org/Harald"
+   }
+  },
+  {
+   "c": {
+    "type": "uri",
+    "value": "http://w3id.org/conjectures/counterpart/eecd7d994b592fb0"
+   },
+   "g": {
+    "type": "uri",
+    "value": "http://example.org/haraldView"
+   },
+   "l": {
+    "type": "literal",
+    "xml:lang": "en",
+    "value": "http://example.org/haraldView according to http://example.org/Gazette according to http://example.org/Harald"
+   }
+  }
+ ],
+ "circles": [
+  {
+   "x": {
+    "type": "uri",
+    "value": "http://example.org/gazetteStory"
+   },
+   "g": {
+    "type": "uri",
+    "value": "http://example.org/haraldView"
+   }
+  },
+  {
+   "x": {
+    "type": "uri",
+    "value": "http://example.org/haraldView"
+   },
+   "g": {
+    "type": "uri",
+    "value": "http://example.org/gazetteStory"
+   }
+  }
+ ]
+}
