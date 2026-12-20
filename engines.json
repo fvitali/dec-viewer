@@ -1,0 +1,7 @@
+{
+  "default": "2.0",
+  "engines": {
+    "1.0": { "url": "http://localhost:3031", "label": "1.0" },
+    "2.0": { "url": "http://localhost:3030", "label": "2.0", "perSessionDatasets": true }
+  }
+}

@@ -1,0 +1,2910 @@
+<!--
+SPDX-License-Identifier: CC-BY-4.0
+Copyright (c) 2025 Fabio Vitali
+
+Examples licensed under Creative Commons Attribution 4.0 International,
+https://creativecommons.org/licenses/by/4.0/
+-->
+
+        <p class="small">Small RDF datasets showing how DEC handles beliefs, knowledge, disagreements and lies.</p>
+        <p class="small">Each example can be written with named graphs, rdf-star triples or reification.</p>
+
+    <fv-collapse id="reasoning" heading="Permeation and reasoning">
+        <div class="comment">
+            <p>Permeation decides which statements pass from one world to another, and so which reasoning each world can do.
+                The types of world are verbatim, doxastic, epistemic and conjectural; reality is not a type, but what is true regardless of any world.
+                A shared world is not a type: it holds content written once, valid as written in every non-verbatim world.
+                See the Introduction for details.</p>
+        </div>
+        <fv-collapse id="alphabet" heading="Alphabet" collapsed>
+            <p class="comment">The simplest cases: arbitrary class names and one individual, entityX, for each type of world.</p>
+                <fv-collapse id="alphabet-complete" heading="A1 - Complete example (named graphs)" collapsed>
+                    <p class="comment">
+                        Five graphs, one for each kind of world: g1 shared, g2 verbatim, g3 doxastic, g4 epistemic, g5 conjectural.
+                        Each says that A is a subclass of a different class, and entityX is of type A.
+                    </p>
+                    <fv-sparql>
+    GRAPH ex:g1 { 
+        ex:entityX rdf:type ex:A . 
+        ex:entityY rdf:type ex:Z.
+    } 
+    ex:g1 rdf:type dec:sharedWorld .
+
+    ex:A rdfs:subClassOf ex:B .
+    GRAPH ex:g2 { ex:A rdfs:subClassOf ex:C . } 
+    ex:g2 rdf:type dec:verbatimWorld .
+    GRAPH ex:g3 { ex:A rdfs:subClassOf ex:D . } 
+    ex:g3 rdf:type dec:doxasticWorld .
+    GRAPH ex:g4 { ex:A rdfs:subClassOf ex:E . } 
+    ex:g4 rdf:type dec:epistemicWorld .
+    GRAPH ex:g5 { ex:A rdfs:subClassOf ex:F . } 
+    ex:g5 rdf:type dec:conjecturalWorld .
+                    </fv-sparql>
+                    <p class="expect">
+                        g1 and g2 appear as written.
+                        g3 has entityX as A and D, <b>not</b> B.
+                        The default graph has it as A, B and E, and <b>not</b> F.
+                        g5 has it as A, B, E and F.
+                    </p>
+                </fv-collapse>
+                <fv-collapse id="alphabet-verbatim" heading="A2 - Verbatim example" collapsed>
+                    <p class="comment">
+                        g1 is shared. g2 is verbatim: it makes no inferences and does not get the content of g1.
+                    </p>
+                    <fv-sparql>
+    GRAPH ex:g1 { ex:entityX rdf:type ex:A . } 
+    ex:g1 rdf:type dec:sharedWorld .
+
+    ex:A rdfs:subClassOf ex:B .
+    GRAPH ex:g2 { ex:A rdfs:subClassOf ex:C . } 
+    ex:g2 rdf:type dec:verbatimWorld .
+                    </fv-sparql>
+                    <p class="expect">
+                        g1 and g2 appear as written.
+                        The default graph has entityX as A and B, <b>not</b> C.
+                    </p>
+                </fv-collapse>
+                <fv-collapse id="alphabet-doxastic" heading="A3 - Doxastic example" collapsed>
+                    <p class="comment">
+                        g1 is shared. g3 is doxastic: it draws only local inferences.
+                    </p>
+                    <fv-sparql>
+    GRAPH ex:g1 { ex:entityX rdf:type ex:A . } 
+    ex:g1 rdf:type dec:sharedWorld .
+
+    ex:A rdfs:subClassOf ex:B .
+    GRAPH ex:g3 { ex:A rdfs:subClassOf ex:D . } 
+    ex:g3 rdf:type dec:doxasticWorld .
+                    </fv-sparql>
+                    <p class="expect">
+                        g3 has entityX as A and D, <b>not</b> B.
+                        The default graph has it as A and B, <b>not</b> D.
+                    </p>
+                </fv-collapse>
+                <fv-collapse id="alphabet-epistemic" heading="A4 - Epistemic example" collapsed>
+                    <p class="comment">
+                        g1 is shared. g4 is epistemic: its content passes into the default graph.
+                    </p>
+                    <fv-sparql>
+    GRAPH ex:g1 { ex:entityX rdf:type ex:A . } 
+          ex:g1 rdf:type dec:sharedWorld .
+
+    ex:A rdfs:subClassOf ex:B .
+    GRAPH ex:g4 { ex:A rdfs:subClassOf ex:E . } 
+          ex:g4 rdf:type dec:epistemicWorld .
+                    </fv-sparql>
+                    <p class="expect">
+                        g4 has entityX as A and E, <b>not</b> B.
+                        The default graph has it as A, B and E.
+                    </p>
+                </fv-collapse>
+                <fv-collapse id="alphabet-conjectural" heading="A5 - Conjectural example" collapsed>
+                    <p class="comment">
+                        g1 is shared. g5 is conjectural: it receives the default graph and gives nothing back.
+                    </p>
+                    <fv-sparql>
+    GRAPH ex:g1 { ex:entityX rdf:type ex:A . } 
+    ex:g1 rdf:type dec:sharedWorld .
+
+    ex:A rdfs:subClassOf ex:B .
+    GRAPH ex:g5 { ex:A rdfs:subClassOf ex:F . } 
+    ex:g5 rdf:type dec:conjecturalWorld .
+                    </fv-sparql>
+                    <p class="expect">
+                        g5 has entityX as A, B and F.
+                        The default graph has it only as A and B.
+                    </p>
+                </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="zoology" heading="Zoology" collapsed>
+            <p class="comment">Animal species, and what different people think about them.</p>
+            <fv-collapse id="zoology-named" heading="Z1 - The complete zoo" collapsed>
+                <p class="comment">Facts and opinions about animals: some known to all, some held by one person only.</p>
+                <fv-sparql>
+:Dog rdfs:subClassOf :Mammal.
+
+:aristotle :found :discovery.
+GRAPH :discovery {
+    # Aristotle was the first to point out 
+    # that whales are mammals
+    :Whale rdfs:subClassOf :Mammal.
+}
+
+:bruce :believes :mistakenKnowledge.
+GRAPH :mistakenKnowledge {
+    # Bruce thinks that whales are fishes. 
+    # Bruce is mistaken.
+    :Whale rdfs:subClassOf :Fish.
+}
+
+:catherine :suggests :hypothesis.
+GRAPH :hypothesis {
+    # Catherine supposes that dragons are reptiles. 
+    # We do not know if she is right.
+    :Dragon rdfs:subClassOf :Reptile.
+}
+
+GRAPH :commonKnowledge {    
+    # We are all aware of these facts 
+    :Mammal rdfs:subClassOf :Animal.
+    :Fish rdfs:subClassOf :Animal.
+    :Reptile rdfs:subClassOf :Animal.
+
+    :lassie a :Dog.
+    :mobydick a :Whale.
+    :toothless a :Dragon.
+}
+
+:commonKnowledge rdf:type dec:sharedWorld. 
+:found a dec:epistemicPredicate.      
+:believes a dec:doxasticPredicate.      
+:suggests a dec:conjecturalPredicate. 
+                </fv-sparql>
+            </fv-collapse>
+            <fv-collapse id="dolphin" heading="Z2 - Dolphins (Verbatim graph)" collapsed>
+                <p class="comment">Alice says that dolphins are mammals.</p>
+                <fv-sparql>
+:Flipper a zoo:Dolphin.
+zoo:Mammal rdfs:subClassOf zoo:Animal.
+
+:alice :says :g1.
+GRAPH :g1 { zoo:Dolphin rdfs:subClassOf zoo:Mammal. } 
+:says a dec:verbatimPredicate.
+                </fv-sparql>
+                <p class="expect">
+                    Mammals are animals, but Alice does <b>not</b> say that dolphins are animals.
+                    A verbatim world draws no inferences: it holds only what was said.
+                </p>
+            </fv-collapse>
+            <fv-collapse id="dog" heading="Z3 - Whales - the naive belief (Doxastic graph)" collapsed>
+                <p class="comment">Bruce is no expert in zoology and believes that whales are fish.</p>
+                <fv-sparql>
+GRAPH :g2 { zoo:Whale rdfs:subClassOf zoo:Fish. } 
+:bruce :believes :g2.
+
+zoo:Whale rdfs:subClassOf zoo:Mammal
+
+GRAPH :shared {
+    :mobydick a zoo:Whale.
+}
+:shared a dec:sharedWorld .
+
+:believes a dec:doxasticPredicate .
+rdf:subject dec:closedFor rdfs:subClassOf
+</fv-sparql>
+                <p class="expect">
+                    Moby Dick is a whale in the shared world <code>:shared</code>, so in reality and in Bruce's world.
+                    In Bruce's world he is also a fish.
+                    Every world is closed for <code>rdfs:subClassOf</code>, so Bruce's world disagrees with reality and is delusional.
+                 </p>
+            </fv-collapse>
+            <fv-collapse id="cat" heading="Z4 - Whales - the truth is out! (Epistemic graph)" collapsed>
+                <p class="comment">Catherine knows that whales are mammals.</p>
+                <fv-sparql>
+GRAPH :g2 { zoo:Whale rdfs:subClassOf zoo:Mammal. } 
+:catherine :knows :g2.
+
+:knows a dec:epistemicPredicate .
+
+GRAPH :shared {
+    :mobydick a zoo:Whale.
+    zoo:Fish rdfs:subClassOf zoo:Animal.
+    zoo:Mammal rdfs:subClassOf zoo:Animal.
+}
+:shared a dec:sharedWorld .
+                </fv-sparql>
+                <p class="expect">
+                    Moby Dick is a whale in the shared world <code>:shared</code>.
+                    What Catherine knows becomes fact, so in reality he is a whale, a mammal and an animal.
+                </p>
+            </fv-collapse>
+            <fv-collapse id="dragon" heading="Z5 - Dragon (Conjectural graph)" collapsed>
+                <p class="comment">Dragons are fictional, so nobody knows what class they belong to. David supposes that they are reptiles.</p>
+                <fv-sparql>
+:Toothless a zoo:Dragon.
+zoo:Dragon rdfs:subClassOf zoo:ImaginaryBeing.
+zoo:Reptile rdfs:subClassOf zoo:Animal.
+
+GRAPH :g4 { zoo:Dragon rdfs:subClassOf zoo:Reptile. } 
+:g4 a dec:conjecturalWorld.
+:david :supposes :g4.
+                </fv-sparql>
+                <p class="expect">
+                    In reality Toothless is only a fictitious being. In David's hypothesis he is also a reptile and an animal.
+                </p>
+            </fv-collapse>
+            <fv-collapse id="dragon-predicate" heading="Z6 - Dragon (different syntax using DEC predicate)" collapsed>
+                <p class="comment">The same as Z5, with the type of the world given by the predicate <tt>:supposes</tt>.</p>
+                <fv-sparql>
+:supposes a dec:conjecturalPredicate.
+:Toothless a zoo:Dragon.
+zoo:Dragon rdfs:subClassOf zoo:ImaginaryBeing.
+zoo:Reptile rdfs:subClassOf zoo:Animal.
+
+:david :supposes :g4.
+GRAPH :g4 { zoo:Dragon rdfs:subClassOf zoo:Reptile. } 
+                </fv-sparql>
+                <p class="expect">
+                    In reality Toothless is only a fictitious being. In David's hypothesis he is also a reptile and an animal.
+                </p>
+            </fv-collapse>
+            <fv-collapse id="dragon-reverse" heading="Z7 - Dragon (different syntax using reverse DEC predicate)" collapsed>
+                <p class="comment">The same as Z5, with the graph as subject of a reverse predicate: <tt>:g4 :isSuggestedBy :david</tt>.</p>
+                <fv-sparql>
+:isSuggestedBy a dec:conjecturalReversePredicate.
+:Toothless a zoo:Dragon.
+zoo:Dragon rdfs:subClassOf zoo:ImaginaryBeing.
+zoo:Reptile rdfs:subClassOf zoo:Animal.
+
+:g4 :isSuggestedBy :david.
+GRAPH :g4 { zoo:Dragon rdfs:subClassOf zoo:Reptile. } 
+                </fv-sparql>
+                <p class="expect">
+                    In reality Toothless is only a fictitious being. In David's hypothesis he is also a reptile and an animal.
+                </p>
+            </fv-collapse>
+            <fv-collapse id="dragon-tripleterm" heading="Z8 - Dragon (different syntax using a triple term)" collapsed>
+                <p class="comment">The same as Z5, with the conjecture written as an RDF 1.2 triple term instead of a named graph.</p>
+                <fv-sparql>
+:supposes a dec:conjecturalPredicate.
+:Toothless a zoo:Dragon.
+zoo:Dragon rdfs:subClassOf zoo:ImaginaryBeing.
+zoo:Reptile rdfs:subClassOf zoo:Animal.
+
+:david :supposes << zoo:Dragon rdfs:subClassOf zoo:Reptile >>.
+                </fv-sparql>
+                <p class="expect">
+                    In reality Toothless is only a fictitious being. In David's hypothesis he is also a reptile and an animal,
+                    written as triple terms quoted by David, such as
+                    <tt>:david :supposes &lt;&lt; :Toothless a zoo:Reptile &gt;&gt;</tt> and
+                    <tt>:david :supposes &lt;&lt; :Toothless a zoo:Animal &gt;&gt;</tt>.
+                </p>
+            </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="Superman" heading="Superman's paradox" collapsed>
+            <p class="comment">Lois Lane thinks that Superman can fly, and Superman is Clark Kent. These examples show when DEC concludes that she thinks Clark Kent can fly too.</p>
+            <fv-collapse id="Superman-base-rdfstar" heading="S1 - Superman's problem (rdf-star)" collapsed>
+                <p class="comment">Lois's thought is an rdf-star triple, and the predicate <tt>:thinks</tt> is not declared.</p>
+                <fv-sparql>
+:superman owl:sameAs :clarkkent.
+:loislane :thinks << :superman :can :fly >>.
+                </fv-sparql>
+                <p class="expect">No world is created and the triple stays plain content.
+                    The reasoner adds <tt>:clarkkent owl:sameAs :superman</tt>,
+                    but there is no <tt>&lt;&lt; :clarkkent :can :fly &gt;&gt;</tt>: no paradox. </p>
+            </fv-collapse>
+            <fv-collapse id="Superman-doxastic" heading="S2 - Superman's problem (rdf-star - doxastic)" collapsed>
+                <p class="comment">The same, with <tt>:thinks</tt> declared doxastic: Lois's thoughts form a world separate from reality.</p>
+                <fv-sparql>
+:superman owl:sameAs :clarkkent.
+:loislane :thinks << :superman :can :fly >>.
+:thinks a dec:doxasticPredicate.
+</fv-sparql>
+<p class="expect">Nothing passes between reality and Lois's world: no paradox.
+</p>
+            </fv-collapse>
+            <fv-collapse id="Superman-conjectural" heading="S3 - Superman's problem  (rdf-star - conjectural)" collapsed>
+                <p class="comment">The same, with <tt>:thinks</tt> declared conjectural: Lois's thoughts are conjectures.</p>
+                <fv-sparql>
+:superman owl:sameAs :clarkkent.
+:loislane :thinks << :superman :can :fly >>.
+:thinks a dec:conjecturalPredicate.
+                </fv-sparql>
+<p class="expect">Lois is concluded to think that Clark Kent can fly: the paradox appears.
+</p>
+            </fv-collapse>
+            <fv-collapse id="Superman-subclass-base" heading="S4 - A different Superman's problem (not a referential problem)" collapsed>
+                <p class="comment">As S1, with a subclass instead of <tt>owl:sameAs</tt>: a SuperHero is a fictional being, and Lois thinks that Superman is a SuperHero.</p>
+                <fv-sparql>
+:SuperHero rdfs:subClassOf :FictionalBeing.
+:loislane :thinks << :superman a :SuperHero >>
+                </fv-sparql>
+                <p class="expect">No world is created and the triple stays plain content, so the subclass axiom is not applied inside it: no paradox. </p>
+            </fv-collapse>
+            <fv-collapse id="Superman-subclass-doxastic" heading="S5 - A different Superman's problem (rdf-star - doxastic)" collapsed>
+                <p class="comment">The same as S4, with <tt>:thinks</tt> declared doxastic.</p>
+                <fv-sparql>
+:thinks a dec:doxasticPredicate.
+:SuperHero rdfs:subClassOf :FictionalBeing.
+:loislane :thinks << :superman a :SuperHero >>
+                </fv-sparql>
+            </fv-collapse>
+            <fv-collapse id="Superman-subclass-conjectural" heading="S6 - A different Superman's problem (rdf-star - conjectural)" collapsed>
+                <p class="comment">The same as S4, with <tt>:thinks</tt> declared conjectural.</p>
+                <fv-sparql>
+:thinks a dec:conjecturalPredicate.
+:SuperHero rdfs:subClassOf :FictionalBeing.
+:loislane :thinks << :superman a :SuperHero >>
+                </fv-sparql>
+                <p class="expect">Lois thinks that Superman is a fictional being: reality enters her conjecture, and the paradox appears. </p>
+            </fv-collapse>
+<!--
+            <fv-collapse id="Superman-base-reification" heading="S7 - Superman's problem (reification - verbatim)" collapsed>
+                <p class="comment">This is the usual representation of the paradox of Superman using a reification syntax. </p>
+                <fv-sparql>
+:superman owl:sameAs :clarkkent.
+:loislane :thinks :S1.
+:S1 rdf:type rdf:Statement.
+:S1 rdf:subject :superman. 
+:S1 rdf:predicate :can.
+:S1 rdf:object :fly.
+                </fv-sparql>
+                <p class="expect">One may be tempted to deduce that Lois Lane thinks that Clark Kent can fly. 
+                    Yet, by default we treat rdf-star statements as verbatim, there is no inference and no paradox here. </p>
+            </fv-collapse>
+        -->
+            <fv-collapse id="Superman-base-named" heading="S8 - Superman's problem (named graph)" collapsed>
+                <p class="comment">As S1, with Lois's thought written as a named graph, <tt>:S1</tt>.</p>
+                <fv-sparql>
+:superman owl:sameAs :clarkkent.
+:loislane :thinks :S1 
+GRAPH :S1 {
+    :superman :can :fly.
+}
+                </fv-sparql>
+                <p class="expect">No world is created, because <tt>:thinks</tt> is not declared, and the graph <tt>:S1</tt> stays plain content: no paradox. </p>
+            </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="humanities" heading="Issues in the Humanities" collapsed>
+            <fv-collapse id="Shakespeare" heading="H1 - Shakespeare authorship question" collapsed>
+                <p class="comment"><span class="decoration">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/5/5d/ShakespeareCandidates1.jpg">
+                    </span>
+                    Many people have attributed Shakespeare's plays to other authors, alone or in groups.
+                    Most scholars reject all of them (<a href="https://en.wikipedia.org/wiki/Shakespeare_authorship_question" target="_blank">Wikipedia</a>).
+                </p>
+                <fv-sparql>
+# Attribution assignments 
+ex:tradition ex:believes ex:OnlyShakespeare.
+ex:DeliaBacon ex:suggests ex:LittleClique.
+ex:GilbertSlater ex:proposes ex:SevenAuthors.
+[] ex:suggests ex:OxfordSyndicate.
+
+ex:WilliamHenrySmith ex:proposes ex:OnlyBacon.
+ex:JThomasLooney ex:discusses ex:OnlyDeVere.
+ex:WilburZeigler ex:proposes ex:OnlyMarlowe.
+ex:JamesGreenstreet ex:proposes ex:OnlyStanley. 
+ex:scholars ex:accept ex:OnlyShakespeare.  
+
+ex:believes rdf:type dec:doxasticPredicate.
+ex:suggests rdf:type dec:doxasticPredicate.
+ex:proposes rdf:type dec:doxasticPredicate.
+ex:discusses rdf:type dec:doxasticPredicate.
+ex:accept rdf:type dec:epistemicPredicate.
+ex:EverybodyAgreesThat rdf:type dec:sharedWorld. 
+[] dec:verifyDisagreements true.
+
+
+# Attributions
+GRAPH ex:OnlyShakespeare {
+    ex:Hamlet rdf:type ex:SingleAuthorWork.
+    ex:Hamlet ex:author ex:Shakespeare.
+}
+GRAPH ex:LittleClique {
+    ex:Hamlet rdf:type ex:MultipleAuthorWork.
+    ex:Hamlet ex:author ex:WalterRaleigh.
+    ex:Hamlet ex:author ex:FrancisBacon.
+    ex:Hamlet ex:author ex:EdmundSpenser.
+    ex:Hamlet ex:author ex:LordBuckhurst.
+    ex:Hamlet ex:author ex:EdwardDeVere.
+}
+
+GRAPH ex:SevenAuthors {
+    ex:Hamlet rdf:type ex:MultipleAuthorWork.
+    ex:Hamlet ex:author ex:FrancisBacon.
+    ex:Hamlet ex:author ex:EdwardDeVere.
+    ex:Hamlet ex:author ex:WalterRaleigh.
+    ex:Hamlet ex:author ex:WilliamStanley.
+    ex:Hamlet ex:author ex:ChristopherMarlowe.
+    ex:Hamlet ex:author ex:MarySidney.
+    ex:Hamlet ex:author ex:RogerManners.
+}
+
+GRAPH ex:OxfordSyndicate {
+    ex:Hamlet rdf:type ex:MultipleAuthorWork.
+    ex:Hamlet ex:author ex:EdwardDeVere.
+    ex:Hamlet ex:author ex:FrancisBacon.
+    ex:Hamlet ex:author ex:RogerManners.
+    ex:Hamlet ex:author ex:WilliamHerbert.
+    ex:Hamlet ex:author ex:MarySidney.
+    ex:Hamlet ex:author ex:ChristopherMarlowe.
+    ex:Hamlet ex:author ex:RobertGreene.
+    ex:Hamlet ex:author ex:ThomasNashe.
+}
+GRAPH ex:OnlyBacon {
+    ex:Hamlet rdf:type ex:SingleAuthorWork.
+    ex:Hamlet ex:author ex:FrancisBacon.
+}
+GRAPH ex:OnlyDeVere {
+    ex:Hamlet rdf:type ex:SingleAuthorWork.
+    ex:Hamlet ex:author ex:EdwardDeVere.
+}
+GRAPH ex:OnlyMarlowe {
+    ex:Hamlet rdf:type ex:SingleAuthorWork.
+    ex:Hamlet ex:author ex:ChristopherMarlowe.
+}
+GRAPH ex:OnlyStanley {
+    ex:Hamlet rdf:type ex:SingleAuthorWork.
+    ex:Hamlet ex:author ex:WilliamStanley.
+}
+
+# Shared knowledge
+GRAPH ex:EverybodyAgreesThat {
+    ex:Hamlet rdf:type ex:Play.
+    ex:Play rdfs:subClassOf ex:Work.
+    ex:Author rdfs:subClassOf ex:Person. 
+
+    ex:ChristopherMarlowe rdf:type ex:Author.
+    ex:EdwardDeVere rdf:type ex:Author.
+    ex:EdmundSpenser rdf:type ex:Author.
+    ex:FrancisBacon rdf:type ex:Author.
+    ex:LordBuckhurst rdf:type ex:Author.
+    ex:MarySidney rdf:type ex:Author.
+    ex:RobertGreene rdf:type ex:Author.
+    ex:RogerManners rdf:type ex:Author.
+    ex:Shakespeare rdf:type ex:Author.
+    ex:ThomasNashe rdf:type ex:Author.
+    ex:WalterRaleigh rdf:type ex:Author.
+    ex:WilliamHerbert rdf:type ex:Author.
+    ex:WilliamStanley rdf:type ex:Author.
+    
+    ex:Author owl:AllDifferent [
+        owl:distinctMembers (
+            ex:ChristopherMarlowe
+            ex:EdwardDeVere
+            ex:EdmundSpenser
+            ex:FrancisBacon
+            ex:LordBuckhurst
+            ex:MarySidney
+            ex:RobertGreene
+            ex:RogerManners
+            ex:Shakespeare
+            ex:ThomasNashe
+            ex:WalterRaleigh
+            ex:WilliamHerbert
+            ex:WilliamStanley
+        )
+    ] .
+    ex:SingleAuthorWork rdfs:subClassOf ex:Work ;
+        rdfs:subClassOf [
+            rdf:type owl:Restriction ;
+            owl:onProperty ex:author ;
+            owl:cardinality "1"^^xsd:nonNegativeInteger
+        ] .
+    ex:MultipleAuthorWork rdfs:subClassOf ex:Work ;
+        rdfs:subClassOf [
+            rdf:type owl:Restriction ;
+            owl:onProperty ex:author ;
+            owl:minCardinality "2"^^xsd:nonNegativeInteger
+        ] .
+}
+</fv-sparql>
+            </fv-collapse>
+            <fv-collapse id="SalvatorMundi" heading="H2 - The attribution of the Salvator Mundi" collapsed>
+                <p class="comment"><span class=""decoration">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Leonardo_da_Vinci%2C_Salvator_Mundi%2C_c.1500%2C_oil_on_walnut%2C_45.4_%C3%97_65.6_cm.jpg/330px-Leonardo_da_Vinci%2C_Salvator_Mundi%2C_c.1500%2C_oil_on_walnut%2C_45.4_%C3%97_65.6_cm.jpg">
+                    </span>
+                    Sold in 1958 as a work by Boltraffio, the Salvator Mundi was sold in 2017 as a Leonardo for 450 million dollars.
+                    Scholars are divided: full attribution to Leonardo, partial attribution, or rejection
+                    (<a href="https://en.wikipedia.org/wiki/Salvator_Mundi_(Leonardo)" target="_blank">Wikipedia</a>).
+                </p>
+                <fv-sparql>
+# Attribution assignments 
+ex:earlyTradition ex:suggests ex:OnlyLuini.
+ex:lateTradition ex:suggests ex:OnlyBoltraffio.
+
+ex:Modestini ex:believes ex:OnlyLeonardo. 
+ex:Penny ex:believes ex:OnlyLeonardo. 
+ex:Kemp ex:believes ex:OnlyLeonardo. 
+ex:Isaacson ex:believes ex:OnlyLeonardo. 
+ex:Hall ex:believes ex:OnlyLeonardo. 
+
+ex:Bambach ex:suggests ex:BoltraffioLeonardo. 
+ex:Landrus ex:suggests ex:LuiniLeonardo. 
+ex:Zoellner ex:suggests ex:PupilModestini.
+ex:Franck ex:believes ex:BoltraffioSalai.
+ex:Daley ex:suggests ex:NotLeonardo. 
+
+# Attributions
+GRAPH ex:OnlyLeonardo {
+    ex:SalvatorMundi rdf:type ex:SingleAuthorWork.
+    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
+}
+GRAPH ex:OnlyLuini {
+    ex:SalvatorMundi rdf:type ex:SingleAuthorWork.
+    ex:SalvatorMundi ex:author ex:Luini.
+}
+GRAPH ex:OnlyBoltraffio {
+    ex:SalvatorMundi rdf:type ex:SingleAuthorWork.
+    ex:SalvatorMundi ex:author ex:Boltraffio.
+}
+
+GRAPH ex:BoltraffioLeonardo {
+    ex:SalvatorMundi rdf:type ex:MultipleAuthorWork.
+    ex:SalvatorMundi ex:author ex:Boltraffio.
+    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
+}
+
+GRAPH ex:LuiniLeonardo {
+    ex:SalvatorMundi rdf:type ex:MultipleAuthorWork.
+    ex:SalvatorMundi ex:author ex:Luini.
+    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
+}
+
+GRAPH ex:PupilModestini {
+    ex:SalvatorMundi rdf:type ex:MultipleAuthorWork.
+    ex:SalvatorMundi ex:author [
+        owl:differentFrom ex:LeonardoDaVinci 
+    ].
+    ex:SalvatorMundi ex:author ex:DwyerModestini.
+}
+
+GRAPH ex:BoltraffioSalai {
+    ex:SalvatorMundi rdf:type ex:MultipleAuthorWork.
+    ex:SalvatorMundi ex:author ex:Boltraffio.
+    ex:SalvatorMundi ex:author ex:Salai.
+}
+
+GRAPH ex:NotLeonardo {
+    ex:SalvatorMundi ex:author [
+        owl:differentFrom ex:LeonardoDaVinci 
+    ].
+}
+
+# Shared knowledge
+GRAPH ex:EverybodyAgreesThat {
+    ex:SalvatorMundi rdf:type ex:painting.
+    ex:LeonardoDaVinci rdf:type ex:Artist.
+    ex:Boltraffio rdf:type ex:Artist.
+    ex:Luini rdf:type ex:Artist.
+    ex:Salai rdf:type ex:Artist.
+    ex:DwyerModestini rdf:type ex:Artist.
+    ex:Artist owl:AllDifferent [
+        owl:distinctMembers (
+            ex:LeonardoDaVinci
+            ex:Boltraffio
+            ex:Luini
+            ex:Salai
+            ex:DwyerModestini
+        )
+    ] .
+    ex:SingleAuthorWork rdfs:subClassOf ex:Painting ;
+        rdfs:subClassOf [
+            rdf:type owl:Restriction ;
+            owl:onProperty ex:author ;
+            owl:cardinality "1"^^xsd:nonNegativeInteger
+        ] .
+    ex:MultipleAuthorWork rdfs:subClassOf ex:Painting ;
+        rdfs:subClassOf [
+            rdf:type owl:Restriction ;
+            owl:onProperty ex:author ;
+            owl:minCardinality "2"^^xsd:nonNegativeInteger
+        ] .
+
+}
+
+ex:thinks rdf:type dec:doxasticPredicate.
+ex:believes rdf:type dec:doxasticPredicate.
+ex:suggests rdf:type dec:doxasticPredicate.
+ex:EverybodyAgreesThat rdf:type dec:sharedWorld. 
+</fv-sparql>
+            </fv-collapse>
+            <fv-collapse id="HadriansWall" heading="H3 - Hadrian's Wall" collapsed>
+                <p class="comment"><span class="decoration">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/0/0d/E-codices_bke-0047_001v_medium_%28cropped%29.jpg">
+                    </span>
+                    For centuries a Roman wall in northern Britain was attributed to Septimius Severus. In 1840 John Hodgson
+                    showed, in a footnote 173 pages long, that Hadrian built it, and his attribution was accepted
+                    (<a href="https://forums.forteana.org/index.php?threads/the-longest-and-most-consequential-footnote-in-history.69871/" target="_blank">Forteana</a>).</p>
+                <fv-sparql>
+# Attribution assignments 
+GRAPH :S1 { 
+    :Wall :creator :Hadrian.
+    :Wall :inception "122"^^xsd:gYear.
+}
+:S1 prov:wasAttributedTo :Hodgson;
+    prov:wasDerivedFrom :HistoryOfNorthumbria.
+
+GRAPH :S2 {
+    :Wall :creator :Severus.
+    :Wall :inception "189"^^xsd:gYear.
+}
+:S2 prov:wasAttributedTo :Bede;
+    prov:wasDerivedFrom :HistoriaEcclesiastica.
+
+prov:wasAttributedTo a dec:doxasticReversePredicate. 
+:S1 a dec:epistemicWorld. 
+:facts a dec:sharedWorld. 
+
+# Shared knowledge
+GRAPH :facts {
+    :Wall a :manMadeThing.
+    :Severus a :romanEmperor.
+    :Hadrian a :romanEmperor.
+    :Severus owl:differentFrom :Hadrian.
+
+    :romanEmperor rdfs:subClassOf :Person. 
+    :creator a owl:FunctionalProperty.
+    :inception a owl:FunctionalProperty.
+}
+</fv-sparql>
+            </fv-collapse>
+            <fv-collapse id="CigniBalaka" heading="H4 - Albano Carrisi vs. Michael Jackson" collapsed>
+                <div class="comment">
+                    <div class="linkList">
+                        <ul>
+                            <li><a href="https://www.youtube.com/watch?v=JlQewzn5IU8" target="video">I cigni di Balakà (Albano Carrisi - 1987)</a></li>
+                            <li><a href="https://www.youtube.com/watch?v=jQY_QL_wvQU" target="video">Will You Be There (Michael Jackson - 1993)</a></li>
+                            <li><a href="https://www.youtube.com/watch?v=bAw4cblnJoE" target="video">Bless You for Being an Angel (Ink Spots - 1939)</a></li>
+                        </ul>
+                    </div>
+                    Albano Carrisi sued Michael Jackson, saying that "Will You Be There" copied his "I cigni di Balaka".
+                    On appeal, Jackson showed that both derive from an older song, and the court ruled in his favour
+                    (<a href="https://en.wikipedia.org/wiki/Will_You_Be_There" target="_blank">Wikipedia</a>).
+                </div>
+                <fv-sparql>
+# Attribution assignments 
+:CigniInfluencesWillYou prov:wasAttributedTo :AlbanoCarrisi.
+:BlessYouInfluencesBoth prov:wasAttributedTo :MichaelJacksons.
+:AppellateCourtOfMilan dbo:sentences :BlessYouInfluencesBoth. 
+prov:wasAttributedTo rdf:type dec:doxasticReversePredicate.
+dbo:sentences rdf:type dec:epistemicPredicate. 
+ex:EverybodyAgreesThat a dec:sharedWorld.
+
+# Attributions
+GRAPH :CigniInfluencesWillYou {
+	:cigniDiBalaka dbo:recorded "1987". 
+	:willYouBeThere dbo:recorded "1993".
+	:willYouBeThere dbo:influencedBy :cigniDiBalaka. 
+} 
+GRAPH :BlessYouInfluencesBoth {
+	:cigniDiBalaka dbo:recorded "1987". 
+	:willYouBeThere dbo:recorded "1993".
+	:blessYouForBeingAnAngel dbo:recorded "1939". 
+	:cigniDiBalaka dbo:influencedBy :blessYouForBeingAnAngel .
+	:willYouBeThere dbo:influencedBy :blessYouForBeingAnAngel .
+} 
+
+# Shared knowledge
+GRAPH ex:EverybodyAgreesThat {
+	:cigniDiBalaka a dbo:Song.
+	:willYouBeThere a dbo:Song.
+	:blessYouForBeingAnAngel a dbo:Song.
+	dbo:influencedBy rdf:type owl:AntisymmetricProperty .
+}
+</fv-sparql>
+            </fv-collapse>
+            <fv-collapse id="Valla" heading="H5 - The Donation of Constantine" collapsed>
+                <p class="comment"><span class="decoration" style="max-width: 30% !important;">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/The_Donation_of_Constantine%2C_page_318.jpg/800px-The_Donation_of_Constantine%2C_page_318.jpg"></span> 
+                    The <i>Donation of Constantine</i> is a supposed 4th-century decree giving Rome to the Pope.
+                    In the 15th century Lorenzo Valla showed that it is a forgery, and this is now settled.
+                </p>
+                <fv-sparql>
+    prov:wasAttributedTo a dec:doxasticReversePredicate.
+    prov:wasDerivedFrom a dec:epistemicReversePredicate. 
+    
+    << :donation_of_Constantine dc:creator :Emperor_constantine >> 
+        prov:wasAttributedTo :self_statement_of_document .
+    
+    << :donation_of_Constantine dc:date :circa_306-337_ad >> 
+        prov:wasAttributedTo :self_statement_of_document .
+    
+    << :donation_of_Constantine dc:coverage :rome >> 
+        prov:wasAttributedTo :self_statement_of_document .
+    
+    << :donation_of_Constantine rdf:type :Forgery >> 
+        prov:wasDerivedFrom :treatise_by_lorenzo_valla .
+    
+    << :donation_of_Constantine dc:date :8th_century >> 
+        prov:wasDerivedFrom :treatise_by_lorenzo_valla .
+    
+    << :donation_of_Constantine :intendedTo :assert_political_authority >> 
+        prov:wasDerivedFrom :treatise_by_lorenzo_valla .
+    </fv-sparql>
+    <p class="expect">
+        <tt>prov:wasDerivedFrom</tt> is epistemic, so Valla's statements are treated as true.
+    </p>
+            </fv-collapse>
+    
+        </fv-collapse>  
+    </fv-collapse>
+    <fv-collapse id="disagreements" heading="Disagreements">
+        <div class="comment">
+            <p>Two worlds disagree when they cannot both be true. A world that disagrees with reality is delusional.
+            Disagreements are found with a reasoner and <code>dec:checkInconsistencies</code>, or with <code>dec:closedFor</code>.</p>
+        </div>
+        <fv-collapse id="alphabet1" heading="A8 - Disagreements about letters" collapsed>
+            <p class="comment">Shared world g1 says that entity is of type A and that B and C are disjoint.
+                World g2 believes that A is a subclass of B; world g3 knows that A is a subclass of C.</p>
+            <fv-sparql>
+GRAPH ex:g1 { 
+    ex:entity rdf:type ex:A . 
+    ex:B owl:disjointWith ex:C.
+} 
+GRAPH ex:g2 { ex:A rdfs:subClassOf ex:B . } 
+GRAPH ex:g3 { ex:A rdfs:subClassOf ex:C . }
+
+[] dec:checkInconsistencies true.
+
+ex:g1 rdf:type dec:sharedWorld .
+ex:g2 rdf:type dec:doxasticWorld .
+ex:g3 rdf:type dec:epistemicWorld .
+</fv-sparql>
+            <p class="expect">
+g2 and g3 disagree: together they would make entity both B and C.
+g3 is epistemic, so its statements are facts, and g2 disagrees with reality: it is delusional.
+            </p>
+        </fv-collapse>
+
+
+        <fv-collapse id="whale3" heading="Z9 - Disagreements about whales - with dec:checkInconsistencies" collapsed>
+            <p class="comment">A whale is a mammal, and no mammal is a fish. Moby Dick is a whale. Bruce believes that whales are fish.</p>
+            <fv-sparql>
+zoo:Whale rdfs:subClassOf zoo:Mammal .
+zoo:Fish owl:disjointWith zoo:Mammal .
+
+GRAPH :fallacy { zoo:Whale rdfs:subClassOf zoo:Fish. } 
+:bruce :believes :fallacy.
+
+GRAPH :shared {  :mobydick a zoo:Whale. }
+
+:believes a dec:doxasticPredicate .
+:shared a dec:sharedWorld .
+
+[] dec:checkInconsistencies true.
+</fv-sparql>
+            <p class="expect">Moby Dick is a whale, so a mammal. In Bruce's world he is a fish.
+                Bruce's world disagrees with reality and is delusional.
+             </p>
+        </fv-collapse>
+        <fv-collapse id="whale4" heading="Z10 - Disagreements about whales - with dec:closedFor" collapsed>
+            <p class="comment">No inconsistency rules are needed here: <code>rdf:subject dec:closedFor rdfs:subClassOf</code> says that
+                worlds giving different superclasses to the same class disagree. Aristotle found that whales are mammals; Bruce believes they are fish.
+            </p>
+            <fv-sparql>
+GRAPH :fallacy { zoo:Whale rdfs:subClassOf zoo:Fish. } 
+:bruce :believes :fallacy.
+
+:aristotle :found :discovery.
+GRAPH :discovery { zoo:Whale rdfs:subClassOf zoo:Mammal. }
+
+GRAPH :shared { :mobydick a zoo:Whale. }
+:shared a dec:sharedWorld .
+
+:believes a dec:doxasticPredicate .
+:found a dec:epistemicPredicate. 
+
+rdf:subject dec:closedFor rdfs:subClassOf
+</fv-sparql>
+            <p class="expect">
+Aristotle's discovery and Bruce's belief both give a superclass to whales, so they disagree.
+Aristotle's is epistemic, hence true, and Bruce's world is delusional.
+             </p>
+        </fv-collapse>
+        <fv-collapse id="SalvatorMundi-disagreements" heading="H6 - Disagreements about the Salvator Mundi" collapsed>
+            <p class="comment">The Salvator Mundi of H2, now with <code>dec:closedFor ex:author</code>:
+                two worlds that name different authors for the painting disagree.
+            </p>
+            <fv-sparql>
+rdf:subject dec:closedFor ex:author. 
+
+# Attribution assignments 
+ex:earlyTradition ex:suggests ex:OnlyLuini.
+ex:lateTradition ex:suggests ex:OnlyBoltraffio.
+
+ex:Modestini ex:believes ex:OnlyLeonardo. 
+ex:Penny ex:believes ex:OnlyLeonardo. 
+ex:Kemp ex:believes ex:OnlyLeonardo. 
+ex:Isaacson ex:believes ex:OnlyLeonardo. 
+ex:Hall ex:believes ex:OnlyLeonardo. 
+
+ex:Bambach ex:suggests ex:BoltraffioLeonardo. 
+ex:Landrus ex:suggests ex:LuiniLeonardo. 
+ex:Zoellner ex:suggests ex:PupilModestini.
+ex:Franck ex:believes ex:BoltraffioSalai.
+ex:Daley ex:suggests ex:NotLeonardo. 
+
+# Attributions
+GRAPH ex:OnlyLeonardo   { ex:SalvatorMundi ex:author ex:LeonardoDaVinci. }
+GRAPH ex:OnlyLuini      { ex:SalvatorMundi ex:author ex:Luini. }
+GRAPH ex:OnlyBoltraffio { ex:SalvatorMundi ex:author ex:Boltraffio. }
+
+GRAPH ex:BoltraffioLeonardo {
+    ex:SalvatorMundi ex:author ex:Boltraffio.
+    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
+}
+
+GRAPH ex:LuiniLeonardo {
+    ex:SalvatorMundi ex:author ex:Luini.
+    ex:SalvatorMundi ex:author ex:LeonardoDaVinci.
+}
+
+GRAPH ex:PupilModestini {
+    ex:SalvatorMundi ex:author [
+        owl:differentFrom ex:LeonardoDaVinci 
+    ].
+    ex:SalvatorMundi ex:author ex:DwyerModestini.
+}
+
+GRAPH ex:BoltraffioSalai {
+    ex:SalvatorMundi ex:author ex:Boltraffio.
+    ex:SalvatorMundi ex:author ex:Salai.
+}
+
+GRAPH ex:NotLeonardo {
+    ex:SalvatorMundi ex:author [
+        owl:differentFrom ex:LeonardoDaVinci 
+    ].
+}
+
+ex:thinks rdf:type dec:doxasticPredicate.
+ex:believes rdf:type dec:doxasticPredicate.
+ex:suggests rdf:type dec:doxasticPredicate.
+</fv-sparql>
+            <p class="expect">There are several disagreements, but nobody has settled the question: there are no facts about the
+                authorship and no delusional world. Worlds that use a blank node for the author disagree with no one. </p>
+        </fv-collapse>        
+        <fv-collapse id="Shakespeare-disagreements" heading="H7 - Disagreements about Shakespeare authorship" collapsed>
+            <p class="comment">The Shakespeare question of H1, now with <code>dec:closedFor ex:author</code>.
+                Unlike in H6, the scholars have chosen a side: Shakespeare wrote the plays.
+            </p>
+            <fv-sparql>
+# Attribution assignments 
+ex:tradition ex:believes ex:OnlyShakespeare.
+ex:DeliaBacon ex:suggests ex:LittleClique.
+ex:GilbertSlater ex:proposes ex:SevenAuthors.
+[] ex:suggests ex:OxfordSyndicate.
+
+ex:WilliamHenrySmith ex:proposes ex:OnlyBacon.
+ex:JThomasLooney ex:discusses ex:OnlyDeVere.
+ex:WilburZeigler ex:proposes ex:OnlyMarlowe.
+ex:JamesGreenstreet ex:proposes ex:OnlyStanley. 
+ex:scholars ex:accept ex:OnlyShakespeare.  
+
+ex:believes rdf:type dec:doxasticPredicate.
+ex:suggests rdf:type dec:doxasticPredicate.
+ex:proposes rdf:type dec:doxasticPredicate.
+ex:discusses rdf:type dec:doxasticPredicate.
+ex:accept rdf:type dec:epistemicPredicate.
+
+rdf:subject dec:closedFor ex:author. 
+
+# Attributions
+GRAPH ex:OnlyShakespeare { ex:Hamlet ex:author ex:Shakespeare. }
+GRAPH ex:OnlyBacon   { ex:Hamlet ex:author ex:FrancisBacon. }
+GRAPH ex:OnlyDeVere  { ex:Hamlet ex:author ex:EdwardDeVere. }
+GRAPH ex:OnlyMarlowe { ex:Hamlet ex:author ex:ChristopherMarlowe. }
+GRAPH ex:OnlyStanley { ex:Hamlet ex:author ex:WilliamStanley. }
+
+GRAPH ex:LittleClique {
+    ex:Hamlet ex:author ex:WalterRaleigh.
+    ex:Hamlet ex:author ex:FrancisBacon.
+    ex:Hamlet ex:author ex:EdmundSpenser.
+    ex:Hamlet ex:author ex:LordBuckhurst.
+    ex:Hamlet ex:author ex:EdwardDeVere.
+}
+
+GRAPH ex:SevenAuthors {
+    ex:Hamlet ex:author ex:FrancisBacon.
+    ex:Hamlet ex:author ex:EdwardDeVere.
+    ex:Hamlet ex:author ex:WalterRaleigh.
+    ex:Hamlet ex:author ex:WilliamStanley.
+    ex:Hamlet ex:author ex:ChristopherMarlowe.
+    ex:Hamlet ex:author ex:MarySidney.
+    ex:Hamlet ex:author ex:RogerManners.
+}
+
+GRAPH ex:OxfordSyndicate {
+    ex:Hamlet ex:author ex:EdwardDeVere.
+    ex:Hamlet ex:author ex:FrancisBacon.
+    ex:Hamlet ex:author ex:RogerManners.
+    ex:Hamlet ex:author ex:WilliamHerbert.
+    ex:Hamlet ex:author ex:MarySidney.
+    ex:Hamlet ex:author ex:ChristopherMarlowe.
+    ex:Hamlet ex:author ex:RobertGreene.
+    ex:Hamlet ex:author ex:ThomasNashe.
+}
+</fv-sparql>
+<p class="expect">
+    The scholars' view is epistemic, so Shakespeare is the author of Hamlet in reality, and every other attribution
+    disagrees with reality and is delusional.
+</p>
+        </fv-collapse>
+        <fv-collapse id="Valla-disagreements" heading="H8 - Disagreement about the Donation of Constantine" collapsed>
+            <p class="comment">The Donation of Constantine of H5, now with <code>dec:closedFor</code> on <code>dc:creator</code> and <code>dc:date</code>.</p>
+            <fv-sparql>
+rdf:subject dec:closedFor dc:creator, dc:date . 
+prov:wasAttributedTo a dec:doxasticReversePredicate.
+prov:wasDerivedFrom a dec:epistemicReversePredicate. 
+
+<< :donation_of_Constantine dc:creator :Emperor_constantine >> 
+    prov:wasAttributedTo :self_statement_of_document .
+
+<< :donation_of_Constantine dc:date :circa_306-337_ad >> 
+    prov:wasAttributedTo :self_statement_of_document .
+
+<< :donation_of_Constantine dc:coverage :rome >> 
+    prov:wasAttributedTo :self_statement_of_document .
+
+<< :donation_of_Constantine rdf:type :Forgery >> 
+    prov:wasDerivedFrom :treatise_by_lorenzo_valla .
+
+<< :donation_of_Constantine dc:date :8th_century >> 
+    prov:wasDerivedFrom :treatise_by_lorenzo_valla .
+
+<< :donation_of_Constantine :intendedTo :assert_political_authority >> 
+    prov:wasDerivedFrom :treatise_by_lorenzo_valla .
+</fv-sparql>
+<p class="expect">
+    Valla's view is epistemic and the data are closed for <tt>dc:date</tt>, so the statements of the
+    document about itself disagree with Valla and are delusional.
+</p>
+        </fv-collapse>
+
+
+    </fv-collapse>  
+
+    <fv-collapse id="dec2" heading="Nesting, counterparts, circularity and direct assessments">
+        <div class="comment">
+            <p>Worlds can cite, agree with, reject or circle back to other worlds. Each example shows one case.</p>
+        </div>
+        <fv-collapse id="dec2-z1" data-dec-version="2.0" heading="Z11 - Is Moby Dick a fish?" collapsed>
+            <p class="comment">Everybody knows that Moby Dick is a whale. Alice follows Aristotle, who found that whales are mammals. Bruce believes that whales are fish. Brian only says that Alice is wrong.</p>
+            <fv-sparql>
+[] dec:checkInconsistencies true .
+ex:commonKnowledge a dec:sharedWorld .
+
+ex:found a dec:epistemicPredicate .
+ex:agreesWith a dec:epistemicPredicate .
+ex:believes a dec:doxasticPredicate .
+ex:contests a dec:delusionalPredicate .
+
+ex:Aristotle ex:found ex:discovery .
+ex:Alice ex:believes ex:aliceView .
+ex:Bruce ex:believes ex:bruceView .
+ex:Brian ex:believes ex:brianView .
+
+GRAPH ex:commonKnowledge {
+    ex:MobyDick a ex:Whale .
+    ex:Mammal owl:disjointWith ex:Fish .
+}
+GRAPH ex:discovery { ex:Whale rdfs:subClassOf ex:Mammal . }
+GRAPH ex:aliceView { ex:Alice ex:agreesWith ex:discovery . }
+GRAPH ex:bruceView { ex:Whale rdfs:subClassOf ex:Fish . }
+GRAPH ex:brianView { ex:Brian ex:contests ex:aliceView . }
+                </fv-sparql>
+            <div class="expect"><p>Moby Dick is a mammal in reality and in Alice's world. In Bruce's world he is a fish: that world disagrees with reality and is delusional. Brian's world has him only as a whale and is not delusional; Alice's world is delusional only inside it.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-v1" data-dec-version="2.0" heading="A9 - When do two clips agree?" collapsed>
+            <p class="comment">Three people mark the same moment of a video, in seconds: Andrea 525-550, Beatrice 522-556, Carlo 526-552. Marks that differ by at most 2 seconds at each end, and 3 in total, count as the same. Change ex:tolerance to try other values.</p>
+            <fv-sparql>
+[] dec:checkInconsistencies true .
+ex:believes a dec:doxasticPredicate .
+ex:rules a dec:sharedWorld .
+
+ex:Andrea ex:believes ex:andreaView .
+ex:Beatrice ex:believes ex:beatriceView .
+ex:Carlo ex:believes ex:carloView .
+
+GRAPH ex:andreaView { ex:clip ex:startsAt 525 ; ex:endsAt 550 . }
+GRAPH ex:beatriceView { ex:clip ex:startsAt 522 ; ex:endsAt 556 . }
+GRAPH ex:carloView { ex:clip ex:startsAt 526 ; ex:endsAt 552 . }
+
+GRAPH ex:rules {
+    ex:tolerance ex:maxShift 2 ; ex:maxTotal 3 .
+    ex:ClipShape a sh:NodeShape ;
+        sh:targetSubjectsOf ex:startsAt ;
+        sh:sparql [
+            a sh:SPARQLConstraint ;
+            sh:message "The two clips differ too much" ;
+            sh:select """
+                PREFIX ex: &lt;http://example.org/>
+                SELECT DISTINCT $this WHERE {
+                    ex:tolerance ex:maxShift ?shift ; ex:maxTotal ?total .
+                    $this ex:startsAt ?s1 , ?s2 ; ex:endsAt ?e1 , ?e2 .
+                    BIND (ABS(?s1 - ?s2) AS ?start)
+                    BIND (ABS(?e1 - ?e2) AS ?end)
+                    FILTER (?start > ?shift || ?end > ?shift || ?start + ?end > ?total)
+                }
+            """
+        ] .
+}
+                </fv-sparql>
+            <div class="expect"><p>Andrea and Carlo agree. Beatrice disagrees with both. Reality does not say which clip is right, so no world is delusional.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-p1" data-dec-version="2.0" heading="P1 - The liar" collapsed>
+            <p class="comment">"This sentence is false." A world whose only statement says that this very world is delusional.</p>
+            <fv-sparql>
+GRAPH ex:liar { ex:liar a dec:delusionalWorld . }
+                </fv-sparql>
+            <div class="expect"><p>The answer comes back at once. DEC does not decide whether the liar is true, false or delusional: it only marks it as circular. The sentence stays in its own graph, as written.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-p2" data-dec-version="2.0" heading="P2 - The barber" collapsed>
+            <p class="comment">A barber shaves all and only those who do not shave themselves. Alice believes that he shaves himself. The rule is written only for the barber.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+ex:implies a dec:epistemicPredicate .
+ex:excludes a dec:delusionalPredicate .
+
+ex:Alice ex:believes ex:heShavesHimself .
+
+GRAPH ex:heShavesHimself { ex:rule ex:implies ex:heDoesNotShaveHimself . }
+GRAPH ex:heDoesNotShaveHimself { ex:rule ex:excludes ex:heShavesHimself . }
+                </fv-sparql>
+            <div class="expect"><p>Each world leads to the other, which denies it. Both are marked dec:circularWorld and left as written.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-g1" data-dec-version="2.0" heading="H9 - Guernica (I)" collapsed>
+            <div class="comment with-figure">
+                <figure class="decoration">
+                    <img src="https://gallery.artsupp.com/partners_artworks_pictures/full/16954.jpg" referrerpolicy="no-referrer" loading="lazy"
+                        alt="Pablo Picasso painting Guernica, 1937.">
+                    <figcaption>Pablo Picasso painting Guernica, 1937.</figcaption>
+                </figure>
+                <p>Alice knows that Picasso painted Guernica. Bruce believes it was Braque. A painting has one author only, as <code>dec:closedFor</code> says.</p>
+            </div>
+            <fv-sparql>
+ex:knows a dec:epistemicPredicate .
+ex:believes a dec:doxasticPredicate .
+
+ex:Alice ex:knows &lt;&lt; ex:Guernica ex:paintedBy ex:Picasso >> .
+ex:Bruce ex:believes &lt;&lt; ex:Guernica ex:paintedBy ex:Braque >> .
+ex:Guernica a ex:OilPainting .
+
+rdf:subject dec:closedFor ex:paintedBy .
+                </fv-sparql>
+            <div class="expect"><p>Alice's knowledge becomes reality. Bruce's belief disagrees with it, so his world is delusional.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-g2" data-dec-version="2.0" heading="H10 - Guernica (II)" collapsed>
+            <div class="comment with-figure">
+                <figure class="decoration">
+                    <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Vite.jpg/1280px-Vite.jpg" referrerpolicy="no-referrer" loading="lazy"
+                        alt="An image of Giorgio Vasari's book Le Vite.">
+                    <figcaption>Giorgio Vasari, Le Vite.</figcaption>
+                </figure>
+                <p>Alice explains that Dora Maar's photographs show Picasso painting Guernica. Bruce, a distracted student, believes that Vasari explains it.</p>
+            </div>
+            <fv-sparql>
+ex:explains a dec:epistemicPredicate .
+ex:shows a dec:epistemicPredicate .
+ex:believes a dec:doxasticPredicate .
+
+ex:Alice ex:explains &lt;&lt; ex:Maar ex:shows &lt;&lt; ex:Picasso ex:paints ex:Guernica >> >> .
+ex:Bruce ex:believes &lt;&lt; ex:Vasari ex:explains &lt;&lt; ex:Picasso ex:paints ex:Guernica >> >> .
+ex:Guernica a ex:OilPainting .
+                </fv-sparql>
+            <div class="expect"><p>What Alice knows becomes reality: Maar shows it, and Picasso painted Guernica. What Bruce believes does not: "Vasari explains it" stays in his world.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-g3" data-dec-version="2.0" heading="H11 - Guernica (SHACL)" collapsed>
+            <p class="comment">The same story, with dates: Vasari died in 1574, Guernica was painted in 1937. A SHACL shape rejects explaining a painting created after one's death.</p>
+            <fv-sparql>
+[] dec:checkInconsistencies true .
+
+ex:explains a dec:epistemicPredicate .
+ex:shows a dec:epistemicPredicate .
+ex:believes a dec:doxasticPredicate .
+
+ex:Alice ex:explains ex:aliceView .
+ex:Bruce ex:believes ex:bruceView .
+GRAPH ex:aliceView { ex:Maar ex:shows ex:maarView . }
+GRAPH ex:maarView { ex:Picasso ex:paints ex:Guernica . }
+GRAPH ex:bruceView { ex:Vasari ex:explains ex:vasariView . }
+GRAPH ex:vasariView { ex:Picasso ex:paints ex:Guernica . }
+ex:Guernica a ex:OilPainting .
+
+ex:Vasari ex:diedIn 1574 .
+ex:Maar ex:diedIn 1997 .
+ex:Guernica ex:createdIn 1937 .
+
+ex:AuthorShape a sh:NodeShape ;
+    sh:targetSubjectsOf ex:explains ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Nobody can explain a painting created after their death" ;
+        sh:select """
+            PREFIX ex: &lt;http://example.org/>
+            SELECT $this WHERE {
+                $this ex:diedIn ?death .
+                ?painter ex:paints ?work .
+                ?work ex:createdIn ?creation .
+                FILTER (?death &lt; ?creation)
+            }
+        """
+    ] .
+                </fv-sparql>
+            <div class="expect"><p>Bruce's world breaks the shape and is delusional; Alice's does not. Only the attribution to Vasari fails: Picasso painted Guernica remains true.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-m1" data-dec-version="2.0" heading="H12 - The Modigliani heads" collapsed>
+            <div class="comment with-figure">
+                <figure class="decoration">
+                    <img src="https://www.tuscanypeople.com/wp-content/uploads/2014/05/teste-modigliani.jpg" referrerpolicy="no-referrer" loading="lazy"
+                        alt="Three young men with tools around a round stone.">
+                    <figcaption>The pranksters with a stone and their tools, Livorno, 1984.</figcaption>
+                </figure>
+                <p>Livorno, 1984: three heads are pulled out of a canal. Durbé believes they are by Modigliani and suspects Zeri's motives, Zeri denies it, Giannini studies their technique. Then the pranksters come forward. Delete the investigation and its findings to see the situation before.</p>
+            </div>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+ex:supposes a dec:conjecturalPredicate .
+ex:rejects a dec:delusionalPredicate .
+ex:establishes a dec:epistemicPredicate .
+
+ex:Durbe ex:believes ex:attribution .
+ex:Zeri ex:believes ex:zeriView .
+ex:Durbe ex:supposes ex:durbeDoubts .
+ex:Giannini ex:supposes ex:gianniniView .
+ex:investigation ex:establishes ex:findings .
+
+GRAPH ex:attribution { ex:heads ex:carvedBy ex:Modigliani . }
+GRAPH ex:zeriView { ex:Zeri ex:rejects ex:attribution . }
+GRAPH ex:durbeDoubts {
+    ex:heads ex:carvedBy ex:Modigliani .
+    ex:zeriView ex:motivatedBy ex:ulteriorMotives .
+}
+GRAPH ex:gianniniView {
+    ex:heads ex:carvedBy ex:Modigliani ;
+        ex:demonstrate ex:sculptingTechnique .
+}
+GRAPH ex:findings { ex:heads ex:carvedBy ex:pranksters . }
+
+rdf:subject dec:closedFor ex:carvedBy .
+                </fv-sparql>
+            <div class="expect"><p>The attribution falls, and with it the conjectures built on it: Durbé's suspicions and Giannini's technique become delusional, without rewriting anything. Zeri's position stands.</p></div>
+        </fv-collapse>
+        <!-- Old introduction of this group (hidden with the examples below):
+        <div class="comment">
+            <p>These examples show what the DEC reasoner 2.0 does with worlds that are cited more than once, nested
+                inside other worlds, unnamed, circular or not even declared. In every example the data are inserted
+                as declared: what you see in the answer is computed by the reasoner at reading time, and nothing
+                derived is written back. Compare the default graph (reality) with the named graphs:
+                a named graph shows what that world contains, the default graph shows what reaches reality.</p>
+            <p>Rules used in this section: a world cited by several attributions in the same context is one single world,
+                which carries all the types it is given (a world can be at once conjectural and epistemic, and receives and sends according to the rules of all its types);
+                every graph cited by a cognitive predicate, even only inside another world, is a world and is at least doxastic; the answer writes only the most specific types (an epistemic or conjectural world is also doxastic, and the answer does not repeat it; only the pair delusional and doxastic is written in full);
+                a shared world is not a cognitive world: it is a way to write once the triples that every cognitive world receives as if they were written in it, so it receives nothing, infers nothing and has no counterparts, and citing it is useless but harmless;
+                a graph cited inside another world is a counterpart (a different world with a generated name, labelled "&lt;graph&gt; according to &lt;agent&gt;" in <code>GRAPH dec:counterparts</code>) only if it differs from the graph itself:
+                it starts from the declared content of the graph only, and is defined by the graph, its type in that context and the permeation it receives. Citations with the same graph, type and permeation are one counterpart, with one name.
+                When the cited graph would not differ, the original name is used, and its types and qualifications with respect to the container are written in the graph of the container, while the default graph holds only those with respect to reality;
+                predicate declarations count only when written in reality.</p>
+        </div>
+        -->
+        <!-- The older 2.0 examples below carry data-hidden: they stay in the file but are never shown. To show them again, remove data-hidden from their sections. -->
+        <fv-collapse id="dec2-s-guernica" data-hidden heading="The case of the paper: Alice, Bruce and Guernica" collapsed>
+            <div class="comment">
+                <p>Picasso painted Guernica in 1937, and the photographs published by Christian Zervos in <i>Cahiers d'Art</i> document it. Alice, a scholar, knows that Zervos wrote this.
+                Bruce, a student, misunderstood her lecture and believes that Giorgio Vasari, who died in 1574, wrote it. The content is the same in the two attributions and it is true; what is false is that Vasari wrote it.</p>
+                <p>The three examples below have the same data and differ in the rules that reason on them: RDFS (nesting and permeation, nothing to contradict), OWL (an axiom on the periods of authors and works) and SHACL (a shape on the dates).
+                Alice's world is always coherent, and <code>ex:Picasso ex:painted ex:Guernica</code> is never touched: the error is located in Bruce's attribution, not in the content.</p>
+            </div>
+        <fv-collapse id="dec2-guernica-rdfs" data-dec-version="2.0" heading="N39 - Guernica with RDFS: nesting and permeation, no contradiction" collapsed>
+            <p class="comment">Alice knows that Zervos wrote the claim <code>ex:guernicaClaim</code> (Picasso painted Guernica); Bruce believes that Vasari wrote the same claim.
+                The claim is cited in two different worlds. Since <code>ex:wrote</code> is epistemic, the claim enters the world that cites it:
+                Alice's world is epistemic and gives it to reality, Bruce's is doxastic and keeps it to itself. The RDFS reasoner knows only that whoever paints is a painter: it has no rule
+                that links dates and authors, so there is <b>nothing to contradict</b>. The dates are ordinary facts, and the control for inconsistencies finds no problem.
+                Inside each world the claim is read as the graph itself: the shared schema reaches every world that is not verbatim, so the claim receives it in the two worlds too,
+                and its content and permeation do not differ from those of the graph. There is no counterpart: the citations keep the original name <code>ex:guernicaClaim</code>.</p>
+            <fv-sparql>
+[] dec:baseReasoner &lt;http://jena.hpl.hp.com/2003/RDFSExptRuleReasoner> .
+[] dec:checkInconsistencies true .
+
+ex:knows a dec:epistemicPredicate .
+ex:believes a dec:doxasticPredicate .
+ex:wrote a dec:epistemicPredicate .
+
+GRAPH ex:artSchema {
+    ex:painted rdfs:domain ex:Painter ;
+        rdfs:range ex:Artwork .
+}
+ex:artSchema a dec:sharedWorld .
+
+GRAPH ex:guernicaClaim { ex:Picasso ex:painted ex:Guernica . }
+
+GRAPH ex:aliceKnowledge { ex:Zervos ex:wrote ex:guernicaClaim . }
+GRAPH ex:bruceBelief { ex:Vasari ex:wrote ex:guernicaClaim . }
+ex:Alice ex:knows ex:aliceKnowledge .
+ex:Bruce ex:believes ex:bruceBelief .
+
+ex:Vasari ex:diedIn 1574 .
+ex:Zervos ex:diedIn 1970 .
+ex:Guernica ex:createdIn 1937 .
+            </fv-sparql>
+            <div class="expect"><p>The default graph contains <code>ex:Picasso ex:painted ex:Guernica</code> and <code>ex:Picasso a ex:Painter</code>, which arrive through Alice, and
+                <code>ex:Zervos ex:wrote ex:guernicaClaim</code>; it contains <code>ex:aliceKnowledge a dec:epistemicWorld</code> and <code>ex:bruceBelief a dec:doxasticWorld</code>
+                and does <b>not</b> contain <code>ex:Vasari ex:wrote ex:guernicaClaim</code>; <code>ex:guernicaClaim a dec:epistemicWorld</code> is there too, since Alice's world gives it to reality.
+                The query</p>
+<pre>SELECT ?g WHERE { GRAPH ?g { ex:Picasso a ex:Painter } } ORDER BY ?g</pre>
+                <p>returns <code>ex:aliceKnowledge</code>, <code>ex:bruceBelief</code> and <code>ex:guernicaClaim</code> (the shared schema reaches every world). The query</p>
+<pre>SELECT ?g ?c ?orig ?label WHERE {
+  GRAPH ?g { ?who ex:wrote ?c }
+  GRAPH dec:counterparts { ?c dec:counterpartOf ?orig ; rdfs:label ?label }
+}</pre>
+                <p>returns no row, because <code>GRAPH dec:counterparts</code> is empty: <code>ex:aliceKnowledge</code> contains <code>ex:Zervos ex:wrote ex:guernicaClaim</code> and <code>ex:bruceBelief</code> contains
+                <code>ex:Vasari ex:wrote ex:guernicaClaim</code>, both with the original name, and in each of them <code>ex:guernicaClaim a dec:epistemicWorld</code> is written
+                (the type that the claim has with respect to that world, since <code>ex:wrote</code> is epistemic).
+                There is no <code>dec:disagreesWith</code>, no <code>dec:delusionalWorld</code> and no <code>dec:inconsistentWorld</code> anywhere, and <code>GRAPH dec:validationReport</code> has <code>sh:conforms true</code> and no result:
+                with RDFS the two attributions simply coexist, each in its own world.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-guernica-owl" data-dec-version="2.0" heading="N40 - Guernica with OWL: an axiom on the periods makes Bruce's world delusional" collapsed>
+            <p class="comment">The same data of N39, with the OWL reasoner and a few axioms in reality, written with periods because OWL does not compare numbers:
+                Vasari is a sixteenth-century author, Zervos a twentieth-century one, the two kinds of text are disjoint, and a sixteenth-century author writes only sixteenth-century texts, a twentieth-century author only twentieth-century texts.
+                Alice's world satisfies them. In Bruce's world the claim attributed to Vasari is a sixteenth-century text, while united with reality (where Zervos wrote it) it is a twentieth-century one:
+                the world disagrees with reality and is delusional. Bruce's belief is the one to blame: the claim about Picasso is true, and it stays in reality.</p>
+            <fv-sparql>
+[] dec:baseReasoner &lt;http://jena.hpl.hp.com/2003/OWLFBRuleReasoner> .
+[] dec:checkInconsistencies true .
+
+ex:knows a dec:epistemicPredicate .
+ex:believes a dec:doxasticPredicate .
+ex:wrote a dec:epistemicPredicate .
+
+GRAPH ex:guernicaClaim { ex:Picasso ex:painted ex:Guernica . }
+
+GRAPH ex:aliceKnowledge { ex:Zervos ex:wrote ex:guernicaClaim . }
+GRAPH ex:bruceBelief { ex:Vasari ex:wrote ex:guernicaClaim . }
+ex:Alice ex:knows ex:aliceKnowledge .
+ex:Bruce ex:believes ex:bruceBelief .
+
+ex:Vasari ex:diedIn 1574 .
+ex:Zervos ex:diedIn 1970 .
+ex:Guernica ex:createdIn 1937 .
+
+ex:Vasari a ex:SixteenthCenturyAuthor .
+ex:Zervos a ex:TwentiethCenturyAuthor .
+ex:SixteenthCenturyText owl:disjointWith ex:TwentiethCenturyText .
+ex:SixteenthCenturyAuthor rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty ex:wrote ;
+    owl:allValuesFrom ex:SixteenthCenturyText ] .
+ex:TwentiethCenturyAuthor rdfs:subClassOf [
+    a owl:Restriction ;
+    owl:onProperty ex:wrote ;
+    owl:allValuesFrom ex:TwentiethCenturyText ] .
+            </fv-sparql>
+            <div class="expect"><p>The default graph contains <code>ex:bruceBelief a dec:delusionalWorld</code> and <code>ex:bruceBelief dec:disagreesWith dec:reality</code>, and nothing of the kind for
+                <code>ex:aliceKnowledge</code>. Reality is not inconsistent, and it still contains <code>ex:Picasso ex:painted ex:Guernica</code> and <code>ex:Zervos ex:wrote ex:guernicaClaim</code>,
+                but not <code>ex:Vasari ex:wrote ex:guernicaClaim</code>. The query</p>
+<pre>SELECT ?component ?world ?other ?focus WHERE { GRAPH dec:validationReport {
+    ?r a sh:ValidationResult ;
+       sh:sourceConstraintComponent ?component ;
+       dec:validatedWorld ?world .
+    OPTIONAL { ?r dec:comparedWith ?other }
+    OPTIONAL { ?r sh:focusNode ?focus } } }</pre>
+                <p>returns one single row: <code>dec:OwlInconsistency</code>, <code>dec:validatedWorld ex:bruceBelief</code>, <code>dec:comparedWith dec:reality</code>, focus <code>ex:guernicaClaim</code>,
+                in a report with <code>sh:conforms false</code>. The focus is the citation: inside <code>ex:bruceBelief</code> the claim is the graph <code>ex:guernicaClaim</code> itself, under its original name, because here it would not differ from the graph:
+                no counterpart is generated and <code>GRAPH dec:counterparts</code> is empty. Its epistemic type with respect to Bruce's world is written inside <code>ex:bruceBelief</code>.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-guernica-shacl" data-dec-version="2.0" heading="N41 - Guernica with SHACL: a shape on dates gives the same diagnosis" collapsed>
+            <p class="comment">The same data of N39, with the dates this time compared as numbers by a SHACL shape written in reality, aimed at the text that is written: a text cannot be written after the death of its author, and a text that says that a work was painted was written no earlier than its creation.
+                Zervos (died in 1970) satisfies it; Vasari (died in 1574, Guernica created in 1937) breaks it, but only inside Bruce's world, since reality does not say that Vasari wrote anything.
+                So Bruce's belief disagrees with reality and is delusional, as in N40, and the report says why. Alice's world is coherent.</p>
+            <fv-sparql>
+[] dec:checkInconsistencies true .
+
+ex:knows a dec:epistemicPredicate .
+ex:believes a dec:doxasticPredicate .
+ex:wrote a dec:epistemicPredicate .
+
+GRAPH ex:guernicaClaim { ex:Picasso ex:painted ex:Guernica . }
+
+GRAPH ex:aliceKnowledge { ex:Zervos ex:wrote ex:guernicaClaim . }
+GRAPH ex:bruceBelief { ex:Vasari ex:wrote ex:guernicaClaim . }
+ex:Alice ex:knows ex:aliceKnowledge .
+ex:Bruce ex:believes ex:bruceBelief .
+
+ex:Vasari ex:diedIn 1574 .
+ex:Zervos ex:diedIn 1970 .
+ex:Guernica ex:createdIn 1937 .
+
+ex:WritingDateShape a sh:NodeShape ;
+    sh:targetObjectsOf ex:wrote ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A text cannot be written after the death of its author" ;
+        sh:select """
+            PREFIX ex: &lt;http://example.org/>
+            SELECT $this WHERE {
+                ?author ex:wrote $this ; ex:diedIn ?death .
+                ?painter ex:painted ?work .
+                ?work ex:createdIn ?creation .
+                FILTER (?death &lt; ?creation)
+            }
+        """
+    ] .
+            </fv-sparql>
+            <div class="expect"><p>The default graph contains <code>ex:bruceBelief a dec:delusionalWorld</code> and <code>ex:bruceBelief dec:disagreesWith dec:reality</code>, nothing for
+                <code>ex:aliceKnowledge</code>, no <code>dec:inconsistentWorld</code> (Bruce's world does not contradict itself, only reality) and, as in N40, <code>ex:Picasso ex:painted ex:Guernica</code> but not
+                <code>ex:Vasari ex:wrote ex:guernicaClaim</code>. The query</p>
+<pre>SELECT ?component ?world ?focus ?message WHERE { GRAPH dec:validationReport {
+    ?r a sh:ValidationResult ;
+       sh:sourceConstraintComponent ?component ;
+       dec:validatedWorld ?world ;
+       sh:focusNode ?focus ;
+       sh:resultMessage ?message } }</pre>
+                <p>returns one single row: <code>sh:SPARQLConstraintComponent</code>, <code>dec:validatedWorld ex:bruceBelief</code>, focus <code>ex:guernicaClaim</code>, with the message of the shape.
+                The focus is the citation: inside <code>ex:bruceBelief</code> the claim is the graph <code>ex:guernicaClaim</code> itself, under its original name (no counterpart is generated here, <code>GRAPH dec:counterparts</code> is empty). The same claim in Alice's world gives no result.</p></div>
+        </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="dec2-s-delusion" data-hidden heading="1. Declared delusion" collapsed>
+            <div class="comment">
+                <p>A world is delusional when it disagrees with reality. Until now the reasoner computed it (see section 8); here the data declare it. Write <code>:W a dec:delusionalWorld</code>, or use a delusional predicate: if <code>ex:denies</code> is a <code>dec:delusionalPredicate</code>, then <code>ex:LoisLane ex:denies ex:W</code> says that Lois denies the world <code>ex:W</code> (the reverse predicate, <code>dec:delusionalReversePredicate</code>, has subject and object exchanged). The declaration is read in the context where it is written, here reality, and needs no request for any control.</p>
+                <p>A delusional world is an ordinary doxastic (or conjectural) world as far as its content is concerned: it receives and gives as before, and the declaration stays in the answer as written. It becomes a problem only when reality contains everything the world says: then the denied world is true after all, reality contradicts itself and the report <code>dec:validationReport</code> says so. If reality says nothing, the negation stands under the open world assumption. A world that gives to reality (epistemic, shared) can never be delusional: declaring it so makes reality inconsistent.</p>
+            </div>
+        <fv-collapse id="dec2-denial-open" data-dec-version="2.0" heading="N26 - Lois Lane denies that Clark Kent is Superman" collapsed>
+            <p class="comment">The predicate <code>ex:denies</code> is declared delusional. Lois denies a world made of a single statement:
+                <code>ex:ClarkKent owl:sameAs ex:Superman</code>. Reality does not say anything about the identity of the two men, so nobody is contradicted:
+                the denial is a negation under the open world assumption.</p>
+            <fv-sparql>
+ex:denies a dec:delusionalPredicate .
+
+ex:LoisLane ex:denies ex:loisDenial .
+
+GRAPH ex:loisDenial {
+    ex:ClarkKent owl:sameAs ex:Superman .
+}
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:loisDenial a dec:doxasticWorld</code> (a delusional predicate is also a doxastic one) and none of
+                the statements of the world: no <code>ex:ClarkKent owl:sameAs ex:Superman</code>. No world is <code>dec:inconsistentWorld</code> and
+                <code>GRAPH dec:validationReport</code> has no result. The answer also qualifies <code>ex:loisDenial</code> as <code>dec:delusionalWorld</code>: a world denied through a delusional predicate
+                is delusional, as if <code>ex:loisDenial a dec:delusionalWorld</code> had been written.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-denial-reality" data-dec-version="2.0" heading="N27 - Lois Lane denies what reality says" collapsed>
+            <p class="comment">The data of N26, plus one statement in reality: the Daily Planet knows that Clark Kent and Superman are the same man. Now reality contains
+                everything that the world denied by Lois says. The denial cannot stand: the reality is inconsistent.</p>
+            <fv-sparql>
+ex:denies a dec:delusionalPredicate .
+
+ex:ClarkKent owl:sameAs ex:Superman .
+
+ex:LoisLane ex:denies ex:loisDenial .
+
+GRAPH ex:loisDenial {
+    ex:ClarkKent owl:sameAs ex:Superman .
+}
+            </fv-sparql>
+            <div class="expect"><p>The default graph contains <code>dec:reality a dec:inconsistentWorld</code>, and <code>ex:loisDenial</code> is not
+                in disagreement with anyone (<code>dec:disagreesWith</code> is not used: the contradiction is declared, not computed). The query</p>
+<pre>SELECT ?world ?denied WHERE { GRAPH dec:validationReport {
+    ?r sh:sourceConstraintComponent dec:DelusionContradiction ;
+       dec:validatedWorld ?world ;
+       dec:comparedWith ?denied } }</pre>
+                <p>returns one row: <code>dec:reality</code> and <code>ex:loisDenial</code>. The report is a standard <code>sh:ValidationReport</code> with
+                <code>sh:conforms false</code>. Remove the statement written in reality and the answer goes back to N26.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-denial-reverse" data-dec-version="2.0" heading="N28 - The same denial with the reverse predicate" collapsed>
+            <p class="comment">A reverse delusional predicate has the denied world as its subject: <code>ex:loisDenial ex:deniedBy ex:LoisLane</code> means the same
+                as <code>ex:LoisLane ex:denies ex:loisDenial</code>. The data are those of N27 with the reverse form.</p>
+            <fv-sparql>
+ex:deniedBy a dec:delusionalReversePredicate .
+
+ex:ClarkKent owl:sameAs ex:Superman .
+
+ex:loisDenial ex:deniedBy ex:LoisLane .
+
+GRAPH ex:loisDenial {
+    ex:ClarkKent owl:sameAs ex:Superman .
+}
+            </fv-sparql>
+            <p class="expect">The same answer as N27: <code>dec:reality a dec:inconsistentWorld</code>, and in <code>GRAPH dec:validationReport</code> a result with
+                <code>sh:sourceConstraintComponent dec:DelusionContradiction</code>, <code>dec:validatedWorld dec:reality</code> and
+                <code>dec:comparedWith ex:loisDenial</code>. The world is doxastic and delusional, as for the direct predicate.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-delusion-declared" data-dec-version="2.0" heading="N29 - Bruno believes in a flat Earth: a world declared delusional" collapsed>
+            <p class="comment">Here the declaration is on the world, not on a predicate. Bruno believes the graph <code>ex:flatEarth</code>, and the data say
+                that this graph is a delusional world. Carla believes a graph that is not qualified. Nothing is computed and nothing is compared with reality:
+                reality says nothing about the shape of the Earth.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+ex:Bruno ex:believes ex:flatEarth .
+ex:flatEarth a dec:delusionalWorld .
+
+GRAPH ex:flatEarth {
+    ex:Earth a ex:FlatObject .
+}
+
+ex:Carla ex:believes ex:roundEarth .
+
+GRAPH ex:roundEarth {
+    ex:Earth a ex:Sphere .
+}
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:flatEarth a dec:delusionalWorld</code> and <code>ex:flatEarth a dec:doxasticWorld</code>:
+                the types are a list, and the declaration does not change the exchanges. <code>ex:roundEarth</code> is only doxastic. Neither world gives anything to
+                reality: no <code>ex:Earth a ex:FlatObject</code> and no <code>ex:Earth a ex:Sphere</code> in the default graph. No world is inconsistent.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-delusion-epistemic" data-dec-version="2.0" heading="N30 - Alice knows a delusional world" collapsed>
+            <p class="comment">The graph of N29, now cited by an epistemic predicate: Alice knows it. What Alice knows is true, so it enters reality, and a world that
+                gives to reality cannot also be false. The two types exclude each other, and the only possible conclusion is that the dataset contradicts itself.</p>
+            <fv-sparql>
+ex:knows a dec:epistemicPredicate .
+
+ex:Alice ex:knows ex:flatEarth .
+ex:flatEarth a dec:delusionalWorld .
+
+GRAPH ex:flatEarth {
+    ex:Earth a ex:FlatObject .
+}
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>dec:reality a dec:inconsistentWorld</code>, and <code>ex:flatEarth</code> is at the same time
+                <code>a dec:epistemicWorld</code> and <code>a dec:delusionalWorld</code>: the world has no further qualification of its own. Since the world is epistemic,
+                <code>ex:Earth a ex:FlatObject</code> is in the default graph too. In <code>GRAPH dec:validationReport</code> a result with
+                <code>dec:DelusionContradiction</code> has <code>dec:validatedWorld dec:reality</code> and <code>dec:comparedWith ex:flatEarth</code>.
+                The same happens if the world is declared shared (<code>ex:flatEarth a dec:sharedWorld</code>) instead of known by Alice.</p>
+        </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="dec2-s-report" data-hidden heading="2. One report for every diagnosis" collapsed>
+            <div class="comment">
+                <p>Every control of the reasoner writes in the same place: the graph <code>dec:validationReport</code>, a standard SHACL <code>sh:ValidationReport</code> that you read with <code>GRAPH dec:validationReport</code>. It holds the results of the SHACL shapes, those of the OWL reasoner (a world that contradicts itself, or two worlds that cannot both be true), those of <code>dec:closedFor</code> and those of the declared delusion. Each diagnosis is a <code>sh:ValidationResult</code> with <code>dec:validatedWorld</code> (the world it is about) and, for a disagreement, <code>dec:comparedWith</code> (the other world); <code>sh:sourceConstraintComponent</code> says which control found it. The qualifications in the default graph (<code>dec:disagreesWith</code>, <code>dec:delusionalWorld</code>, <code>dec:inconsistentWorld</code>) are as before: the report tells why.</p>
+            </div>
+        <fv-collapse id="dec2-report" data-dec-version="2.0" heading="N31 - The catalogue of a museum: SHACL, OWL and closedFor in one report" collapsed>
+            <p class="comment">The catalogue rules are shared by every world: a work cannot be both a painting and a sculpture, and a painting has at least one author.
+                In reality the Prado holds a painting with no author recorded. Bruno and Carla disagree about Guernica twice: Bruno believes that it is a painting,
+                Carla that it is a sculpture (OWL), and they give it different heights, on a predicate that is closed (<code>dec:closedFor</code>).</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+GRAPH ex:catalogueRules {
+    ex:Painting owl:disjointWith ex:Sculpture .
+    ex:PaintingShape a sh:NodeShape ;
+        sh:targetClass ex:Painting ;
+        sh:property [ sh:path ex:author ; sh:minCount 1 ] .
+}
+ex:catalogueRules a dec:sharedWorld .
+
+ex:LasMeninas a ex:Painting .
+
+rdf:subject dec:closedFor ex:heightInCm .
+
+ex:Bruno ex:believes ex:brunoView .
+GRAPH ex:brunoView {
+    ex:Guernica a ex:Painting ;
+        ex:author ex:Picasso ;
+        ex:heightInCm 349 .
+}
+
+ex:Carla ex:believes ex:carlaView .
+GRAPH ex:carlaView {
+    ex:Guernica a ex:Sculpture ;
+        ex:heightInCm 400 .
+}
+
+[] dec:checkInconsistencies true .
+            </fv-sparql>
+            <div class="expect"><p>The query</p>
+<pre>SELECT ?component ?world ?other ?focus WHERE { GRAPH dec:validationReport {
+    ?r a sh:ValidationResult ;
+       sh:sourceConstraintComponent ?component ;
+       dec:validatedWorld ?world .
+    OPTIONAL { ?r dec:comparedWith ?other }
+    OPTIONAL { ?r sh:focusNode ?focus } } } ORDER BY ?component</pre>
+                <p>returns five rows, from one single <code>sh:ValidationReport</code> with <code>sh:conforms false</code>:
+                one with <code>sh:MinCountConstraintComponent</code>, <code>dec:validatedWorld dec:reality</code> and focus <code>ex:LasMeninas</code> (SHACL: a missing author is incompleteness under the open world, reality is not qualified as inconsistent);
+                two with <code>dec:OwlInconsistency</code>, <code>ex:brunoView</code> compared with <code>ex:carlaView</code> and the other way round, focus <code>ex:Guernica</code>;
+                two with <code>dec:ClosedForViolation</code> for the same pair, with <code>sh:resultPath ex:heightInCm</code>. The default graph contains
+                <code>ex:brunoView dec:disagreesWith ex:carlaView</code> and <code>ex:carlaView dec:disagreesWith ex:brunoView</code>; neither world is delusional
+                (reality says nothing about Guernica).</p></div>
+        </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="dec2-s-control" data-hidden heading="3. Checking one world, or all of them" collapsed>
+            <div class="comment">
+                <p><code>[] dec:checkInconsistencies true</code> asks for the control of every world: each one by itself and each pair, nested worlds included. With a subject, <code>ex:W dec:checkInconsistencies true</code> asks the control of one world only: <code>ex:W</code> by itself and against its siblings and its container (reality for a world cited in reality), so the cost grows with the number of worlds, not with the number of pairs. Requests add up, the global one absorbs the others and <code>false</code> asks nothing. A <code>dec:closedFor</code> declaration asks for the global control by itself. Comparisons go one level at a time: siblings with each other and each with the world that contains them, which at that level plays the role of reality.</p>
+            </div>
+        <fv-collapse id="dec2-single-world" data-dec-version="2.0" heading="N32 - The Salvator Mundi: only the world you ask for" collapsed>
+            <p class="comment">Who painted the Salvator Mundi, and with what? The catalogue rules (shared) say that a work belongs to Leonardo or to Boltraffio, and that
+                it is painted in oil or in tempera, not both. The auctioneer believes in Leonardo; the restorer and the historian believe in Boltraffio, but disagree
+                about the medium. The request is for the auctioneer's world only.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+GRAPH ex:catalogue {
+    ex:LeonardoWork owl:disjointWith ex:BoltraffioWork .
+    ex:OilPainting owl:disjointWith ex:TemperaPainting .
+}
+ex:catalogue a dec:sharedWorld .
+
+ex:Auctioneer ex:believes ex:auctionView .
+GRAPH ex:auctionView { ex:SalvatorMundi a ex:LeonardoWork . }
+
+ex:Restorer ex:believes ex:restorerView .
+GRAPH ex:restorerView { ex:SalvatorMundi a ex:BoltraffioWork , ex:OilPainting . }
+
+ex:Historian ex:believes ex:historianView .
+GRAPH ex:historianView { ex:SalvatorMundi a ex:BoltraffioWork , ex:TemperaPainting . }
+
+ex:auctionView dec:checkInconsistencies true .
+            </fv-sparql>
+            <p class="expect">The default graph contains four statements of disagreement: <code>ex:auctionView dec:disagreesWith ex:restorerView</code> and
+                <code>ex:auctionView dec:disagreesWith ex:historianView</code>, and the two in the opposite direction.
+                <code>GRAPH dec:validationReport</code> has four <code>dec:OwlInconsistency</code> results about the same pairs. The restorer and the historian
+                clash on the medium, but nobody asked for them, so their pair is not compared. No world is delusional: reality says nothing about the painting.
+                Replace the last line with <code>[] dec:checkInconsistencies true</code> and run it again: the pair of restorer and historian appears too,
+                six statements of disagreement and six results.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-closedfor-global" data-dec-version="2.0" heading="N33 - Two attributions of the Salvator Mundi with dec:closedFor" collapsed>
+            <p class="comment">Here nothing is said about inconsistencies. The declaration <code>rdf:subject dec:closedFor ex:attributedTo</code> says that every world gives
+                the complete and final attribution of the subjects it talks about, and it is enough to ask for the global control: no line with
+                <code>dec:checkInconsistencies</code> is needed.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+rdf:subject dec:closedFor ex:attributedTo .
+
+ex:Auctioneer ex:believes ex:auctionView .
+GRAPH ex:auctionView { ex:SalvatorMundi ex:attributedTo ex:LeonardoDaVinci . }
+
+ex:Restorer ex:believes ex:restorerView .
+GRAPH ex:restorerView { ex:SalvatorMundi ex:attributedTo ex:Boltraffio . }
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:auctionView dec:disagreesWith ex:restorerView</code> and the opposite one.
+                <code>GRAPH dec:validationReport</code> has two results with <code>sh:sourceConstraintComponent dec:ClosedForViolation</code>, one for each
+                direction, with <code>sh:focusNode ex:SalvatorMundi</code> and <code>sh:resultPath ex:attributedTo</code>. Neither world is delusional and
+                reality is not inconsistent: both views are doxastic, so they are only in disagreement with each other.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-nested-compared" data-dec-version="2.0" heading="N34 - The newsroom: worlds inside a world are compared with it and with each other" collapsed>
+            <p class="comment">Perry believes that Lex Luthor is a philanthropist, and inside his world three colleagues have their own beliefs: Jimmy agrees with Perry, Lois and Cat
+                believe that Lex is a criminal. Each graph carries the rule that a man is not both. The three inner worlds are cited inside Perry's world: they
+                are compared with each other and each one with Perry's world, which plays the role of reality at that level. Reality is not involved: it is two levels away.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+ex:Perry ex:believes ex:newsroomView .
+
+GRAPH ex:newsroomView {
+    ex:Philanthropist owl:disjointWith ex:Criminal .
+    ex:LexLuthor a ex:Philanthropist .
+    ex:Jimmy ex:believes ex:jimmyView .
+    ex:Lois ex:believes ex:loisView .
+    ex:Cat ex:believes ex:catView .
+}
+
+GRAPH ex:jimmyView {
+    ex:Philanthropist owl:disjointWith ex:Criminal .
+    ex:LexLuthor a ex:Philanthropist .
+}
+
+GRAPH ex:loisView {
+    ex:Philanthropist owl:disjointWith ex:Criminal .
+    ex:LexLuthor a ex:Criminal .
+}
+
+GRAPH ex:catView {
+    ex:Philanthropist owl:disjointWith ex:Criminal .
+    ex:LexLuthor a ex:Criminal .
+}
+
+[] dec:checkInconsistencies true .
+            </fv-sparql>
+            <div class="expect"><p>The query</p>
+<pre>SELECT ?world ?other WHERE { ?world dec:disagreesWith ?other }</pre>
+                <p>asks reality and returns eight rows, with the original names: the graphs are compared in pairs, Jimmy's world with Lois's and Cat's, and Perry's world with Lois's and Cat's, each pair in both directions.
+                No counterpart is generated: the three inner worlds are cited as they are. What holds with respect to Perry's world is written inside <code>ex:newsroomView</code>. The query</p>
+<pre>SELECT ?world ?other WHERE { GRAPH ex:newsroomView { ?world dec:disagreesWith ?other } }</pre>
+                <p>returns six rows: Jimmy's world with each of the other two and the opposite ones (four rows), and Lois's and Cat's worlds with <code>ex:newsroomView</code> (two rows). The query</p>
+<pre>SELECT ?w WHERE { GRAPH ex:newsroomView { ?w a dec:delusionalWorld } }</pre>
+                <p>returns <code>ex:loisView</code> and <code>ex:catView</code>: the two worlds that disagree with their container are delusional with respect to Perry's world, not to reality.
+                Lois's and Cat's worlds do not disagree with each other, and the world of Perry is not delusional, nor is any world in the default graph.</p></div>
+        </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="dec2-s-disagreement" data-hidden heading="4. Disagreement between worlds, and the shapes that follow permeation" collapsed>
+            <div class="comment">
+                <p>A disagreement is always between two worlds: they disagree when their union violates something that neither of them violates alone, a SHACL shape, a clash found by the OWL reasoner or a <code>dec:closedFor</code>. A world that contradicts itself is inconsistent, and for that it is not in disagreement with anyone. When one of the two is reality (or the container), the other is delusional. Two worlds that both give to the context (two epistemic worlds) are not in disagreement: their union is already in reality, which is therefore inconsistent.</p>
+                <p>SHACL shapes are triples like the others: they follow the permeation. A shape in a world holds in that world; in a shared world it holds in every world that receives the shared ones, doxastic worlds included; in reality it holds in reality and in the worlds that receive it.</p>
+            </div>
+        <fv-collapse id="dec2-union-shape" data-dec-version="2.0" heading="N35 - Two views of Guernica: together they violate a shape" collapsed>
+            <p class="comment">Bruno believes a rule (a painting has at most one author) and that Picasso painted Guernica. Carla believes that Dali is an author of Guernica.
+                By itself each world is perfectly coherent: it is the union of the two that has a painting with two authors. Neither contradicts reality, which does not mention Guernica.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+ex:Bruno ex:believes ex:brunoView .
+GRAPH ex:brunoView {
+    ex:PaintingShape a sh:NodeShape ;
+        sh:targetClass ex:Painting ;
+        sh:property [ sh:path ex:author ; sh:maxCount 1 ] .
+    ex:Guernica a ex:Painting ;
+        ex:author ex:Picasso .
+}
+
+ex:Carla ex:believes ex:carlaView .
+GRAPH ex:carlaView {
+    ex:Guernica ex:author ex:Dali .
+}
+
+[] dec:checkInconsistencies true .
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:brunoView dec:disagreesWith ex:carlaView</code> and <code>ex:carlaView dec:disagreesWith ex:brunoView</code>.
+                No world is inconsistent and none is delusional: reality has no part in it. <code>GRAPH dec:validationReport</code> has a result for each direction,
+                with <code>sh:sourceConstraintComponent sh:MaxCountConstraintComponent</code> (the shape violated in the union), <code>sh:focusNode ex:Guernica</code>,
+                <code>dec:validatedWorld</code> and <code>dec:comparedWith</code> the two worlds.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-incoherent-alone" data-dec-version="2.0" heading="N36 - A world that contradicts itself is in disagreement with no one" collapsed>
+            <p class="comment">Bruno and Elena believe that Guernica is a painting, Carla believes that it is a sculpture, and Dante believes that it is both.
+                The catalogue rules (shared) say that nothing is both. Dante's world is inconsistent by itself, and that is all it is: it would clash with every other world, but only because of its own
+                contradiction, so it is not in disagreement with anyone. Bruno and Elena, who are coherent, disagree with Carla.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+GRAPH ex:catalogueRules {
+    ex:Painting owl:disjointWith ex:Sculpture .
+}
+ex:catalogueRules a dec:sharedWorld .
+
+ex:Bruno ex:believes ex:brunoView .
+GRAPH ex:brunoView { ex:Guernica a ex:Painting . }
+
+ex:Elena ex:believes ex:elenaView .
+GRAPH ex:elenaView { ex:Guernica a ex:Painting . }
+
+ex:Carla ex:believes ex:carlaView .
+GRAPH ex:carlaView { ex:Guernica a ex:Sculpture . }
+
+ex:Dante ex:believes ex:danteView .
+GRAPH ex:danteView { ex:Guernica a ex:Painting , ex:Sculpture . }
+
+[] dec:checkInconsistencies true .
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:danteView a dec:inconsistentWorld</code> and only that about Dante: no <code>dec:disagreesWith</code> has
+                <code>ex:danteView</code> as subject or as object. It contains four statements of disagreement: <code>ex:brunoView</code> and <code>ex:elenaView</code> each with
+                <code>ex:carlaView</code>, and the opposite ones. Bruno's and Elena's worlds agree with each other. Reality is not inconsistent.
+                In <code>GRAPH dec:validationReport</code> Dante's result has <code>dec:validatedWorld ex:danteView</code> and no <code>dec:comparedWith</code>.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-two-epistemic" data-dec-version="2.0" heading="N37 - Two museums know incompatible things: reality is inconsistent" collapsed>
+            <p class="comment">Alice knows the records of the Reina Sofia, which say that Guernica is a painting, and Bruno knows the records of the Prado, which say that it is a sculpture.
+                What is known is true and goes to reality, so reality ends up with a work that is both a painting and a sculpture. The two worlds are not in disagreement
+                with each other: both give to reality, and the contradiction is already there.</p>
+            <fv-sparql>
+ex:knows a dec:epistemicPredicate .
+
+ex:Alice ex:knows ex:reinaSofiaRecords .
+GRAPH ex:reinaSofiaRecords {
+    ex:Painting owl:disjointWith ex:Sculpture .
+    ex:Guernica a ex:Painting .
+}
+
+ex:Bruno ex:knows ex:pradoRecords .
+GRAPH ex:pradoRecords {
+    ex:Guernica a ex:Sculpture .
+}
+
+[] dec:checkInconsistencies true .
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>dec:reality a dec:inconsistentWorld</code> and no <code>dec:disagreesWith</code> between the two worlds.
+                <code>GRAPH dec:validationReport</code> has three <code>dec:OwlInconsistency</code> results with <code>dec:validatedWorld dec:reality</code>:
+                one compared with <code>ex:reinaSofiaRecords</code>, one with <code>ex:pradoRecords</code> and one with no <code>dec:comparedWith</code>
+                (reality contradicts itself). The same happens with <code>dec:closedFor</code> or with a SHACL shape instead of OWL.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-shacl-permeation" data-dec-version="2.0" heading="N38 - A shape in a shared world holds in every belief" collapsed>
+            <p class="comment">The rule that a painting has at most one author is in the catalogue, a shared world: everybody receives it, doxastic worlds too.
+                Bruno gives Guernica two authors and Carla gives The Kiss two authors; Dario gives Guernica one. Bruno's and Carla's worlds receive the shape and violate it
+                by themselves: they are inconsistent. Dario's world is not.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+GRAPH ex:catalogueRules {
+    ex:PaintingShape a sh:NodeShape ;
+        sh:targetClass ex:Painting ;
+        sh:property [ sh:path ex:author ; sh:maxCount 1 ] .
+}
+ex:catalogueRules a dec:sharedWorld .
+
+ex:Bruno ex:believes ex:brunoView .
+GRAPH ex:brunoView {
+    ex:Guernica a ex:Painting ;
+        ex:author ex:Picasso , ex:Dali .
+}
+
+ex:Carla ex:believes ex:carlaView .
+GRAPH ex:carlaView {
+    ex:TheKiss a ex:Painting ;
+        ex:author ex:Klimt , ex:Schiele .
+}
+
+ex:Dario ex:believes ex:darioView .
+GRAPH ex:darioView {
+    ex:Guernica a ex:Painting ;
+        ex:author ex:Picasso .
+}
+
+[] dec:checkInconsistencies true .
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:brunoView a dec:inconsistentWorld</code> and <code>ex:carlaView a dec:inconsistentWorld</code>, and not
+                <code>ex:darioView</code>. A world that is inconsistent by itself is not in disagreement with anyone for that reason. <code>GRAPH dec:validationReport</code>
+                has a result with <code>sh:sourceConstraintComponent sh:MaxCountConstraintComponent</code> for <code>ex:Guernica</code> with
+                <code>dec:validatedWorld ex:brunoView</code> and one for <code>ex:TheKiss</code> with <code>dec:validatedWorld ex:carlaView</code>.
+                Now cut the shape from <code>ex:catalogueRules</code> and paste it inside <code>ex:brunoView</code>: only Bruno's world is inconsistent,
+                because a shape holds only where it is written. Carla's world no longer receives the shape and is no longer inconsistent, but it is now in disagreement
+                with Bruno's world: in their union <code>ex:TheKiss</code> has two authors (a <code>sh:MaxCountConstraintComponent</code> result with focus <code>ex:TheKiss</code>, in each direction).</p>
+        </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="dec2-s-nested" data-hidden heading="5. Nested worlds" collapsed>
+            <div class="comment">
+                <p>Worlds can be nested inside other worlds: Alice believes that Bruno knows something, and the graph Bruno knows may in turn cite other worlds. When a world is cited inside another world, the reasoner evaluates it in the context of the container, and every level of the chain. If it is read there differently from the graph itself (from its declared content only, without what the graph receives) it is a counterpart, a different world with a generated name and a label "&lt;graph&gt; according to &lt;agent&gt;"; otherwise the graph is cited under its own name, and its type and qualifications with respect to the container are written in the graph of the container. A world that cites itself is the graph itself: no counterpart and no circle. Circles through other worlds (A cites B and B cites A) are cut: the descent stops at a circular counterpart, marked <code>dec:circularWorld</code> in the graph of the counterpart that contains it, so the answer is always finite.</p>
+            </div>
+        <fv-collapse id="dec2-nested" data-dec-version="2.0" heading="N3 - Nested attribution" collapsed>
+            <p class="comment">Bruno believes graph <code>ex:brunoBelief</code>. Inside it, Carla knows graph <code>ex:carlaKnowledge</code>.
+                Inside Bruno's world <code>ex:carlaKnowledge</code> is therefore epistemic, and what it says reaches Bruno's world.
+                Bruno's world is doxastic, so nothing goes on to reality. Graph <code>ex:carlaKnowledge</code> is also a world in reality, since every graph cited by a cognitive predicate is at least doxastic,
+                but there it has no epistemic type: that type holds only with respect to Bruno's world.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+ex:knows a dec:epistemicPredicate .
+
+ex:Bruno ex:believes ex:brunoBelief .
+
+GRAPH ex:brunoBelief {
+    ex:Carla ex:knows ex:carlaKnowledge .
+}
+
+GRAPH ex:carlaKnowledge {
+    ex:Rex a ex:Dog .
+    ex:Dog rdfs:subClassOf ex:Animal .
+}
+            </fv-sparql>
+            <div class="expect"><p>Graph <code>ex:brunoBelief</code> contains Carla's citation, <code>ex:Carla ex:knows ex:carlaKnowledge</code>, with the original name (read in Bruno's world the graph does not differ from itself, so there is no counterpart),
+                the type <code>ex:carlaKnowledge a dec:epistemicWorld</code>, written here because it holds with respect to Bruno's world, the content of <code>ex:carlaKnowledge</code> (<code>ex:Rex a ex:Dog</code>, <code>ex:Dog rdfs:subClassOf ex:Animal</code>)
+                and what follows from it there, <code>ex:Rex a ex:Animal</code>.
+                Reality receives none of this: Bruno believes and does not know, so Carla's knowledge goes up to the graph that contains it, Bruno's world, and stops.
+                The default graph contains <code>ex:brunoBelief a dec:doxasticWorld</code> and <code>ex:carlaKnowledge a dec:doxasticWorld</code> but no <code>ex:Rex</code>, no <code>ex:Dog</code> and no <code>ex:Animal</code>.
+                Graph <code>ex:carlaKnowledge</code> contains its two declared triples and, like every doxastic world, the inferred <code>ex:Rex a ex:Animal</code>, with no type:
+                the epistemic type of <code>ex:carlaKnowledge</code> exists only inside Bruno's world.
+                When reading the result, look at the graph that holds each triple: <code>ex:Rex a ex:Dog</code> appears under <code>ex:carlaKnowledge</code> and under <code>ex:brunoBelief</code>, never under the default graph.
+                The query</p>
+<pre>ASK { ex:Rex a ex:Animal }</pre>
+                <p>asks reality and answers <code>false</code>, while</p>
+<pre>ASK { GRAPH ex:brunoBelief { ex:Rex a ex:Animal } }</pre>
+                <p>answers <code>true</code>. The query</p>
+<pre>SELECT ?type WHERE { GRAPH ex:brunoBelief { ex:carlaKnowledge a ?type } }</pre>
+                <p>returns <code>dec:epistemicWorld</code>, the type of Carla's knowledge with respect to Bruno's world.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-harald-gazette" data-dec-version="2.0" heading="N13 - Harald believes the Gazette, the Gazette reports Harald" collapsed>
+            <p class="comment">Harald believes what the Gazette says, and the Gazette reports what Harald believes: the two graphs
+                cite each other, so they form a circle. A world does not talk about itself, at most about a counterpart of itself,
+                and the reasoner follows a circle for one step only. Reality believes <code>ex:gazetteStory</code> as a graph.
+                Inside it, the Gazette reports <code>ex:haraldView</code>: that citation is a normal counterpart of <code>ex:haraldView</code>,
+                with its own inferences. Inside that counterpart, Harald believes <code>ex:gazetteStory</code>: that second step
+                is a <b>circular counterpart</b> of <code>ex:gazetteStory</code>, marked <code>dec:circularWorld</code>. It is
+                read verbatim: its declared triples and nothing else, no inference, no permeation, no citation followed. The descent stops there.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+ex:reports a dec:doxasticPredicate .
+
+ex:Harald ex:believes ex:gazetteStory .
+
+GRAPH ex:gazetteStory {
+    ex:Gazette ex:reports ex:haraldView .
+    ex:OldBridge a ex:Monument .
+    ex:Monument rdfs:subClassOf ex:Landmark .
+}
+
+GRAPH ex:haraldView {
+    ex:Harald ex:believes ex:gazetteStory .
+    ex:Mill a ex:Ruin .
+    ex:Ruin rdfs:subClassOf ex:Landmark .
+}
+            </fv-sparql>
+            <div class="expect"><p>The answer comes back at once, with no endless loop. The default graph contains
+                <code>ex:Harald ex:believes ex:gazetteStory</code> and <code>ex:gazetteStory a dec:doxasticWorld</code>, and nothing of
+                what the two graphs say: a belief does not reach reality. Neither <code>ex:gazetteStory</code> nor <code>ex:haraldView</code>
+                is a circular world, because they are graphs of reality: only counterparts can be circular.
+                Graph <code>ex:gazetteStory</code> contains its own statements and the inferred <code>ex:OldBridge a ex:Landmark</code>,
+                and <code>ex:Gazette ex:reports</code> a counterpart of <code>ex:haraldView</code>, whose name is generated (its label in <code>GRAPH dec:counterparts</code> reads "ex:haraldView according to Gazette according to Harald"). Besides <code>ex:gazetteStory</code>, the default graph also has <code>ex:haraldView a dec:doxasticWorld</code>, since the Gazette cites it.
+                To follow the chain, query:</p>
+<pre>SELECT ?w1 ?w2 ?s ?p ?o WHERE {
+  ?p1 a dec:cognitivePredicate .
+  ?a1 ?p1 ?w1 .
+  GRAPH ?w1 { ?a2 ?p2 ?w2 }
+  ?p2 a dec:cognitivePredicate .
+  GRAPH ?w2 { ?s ?p ?o }
+  FILTER (?s IN (ex:Mill, ex:Ruin, ex:Harald))
+}</pre>
+                <p><code>?w1</code> is <code>ex:gazetteStory</code> and <code>?w2</code> is the first counterpart. It contains
+                <code>ex:Mill a ex:Ruin</code>, <code>ex:Ruin rdfs:subClassOf ex:Landmark</code>, the inferred
+                <code>ex:Mill a ex:Landmark</code>, and <code>ex:Harald ex:believes</code> a second counterpart, plus some vocabulary triples that the base reasoner adds about <code>ex:Mill</code> and <code>ex:Ruin</code> themselves
+                (for instance <code>ex:Ruin a rdfs:Class</code>, <code>ex:Ruin a rdfs:Resource</code>, <code>ex:Mill a owl:Thing</code> and <code>ex:Mill owl:sameAs ex:Mill</code>; the filter hides the many
+                other vocabulary triples of the base reasoner). Add one more step to read the second counterpart:</p>
+<pre>SELECT ?w3 ?s ?p ?o WHERE {
+  ?p1 a dec:cognitivePredicate .
+  ?a1 ?p1 ?w1 .
+  GRAPH ?w1 { ?a2 ?p2 ?w2 }
+  ?p2 a dec:cognitivePredicate .
+  GRAPH ?w2 { ?a3 ?p3 ?w3 }
+  ?p3 a dec:cognitivePredicate .
+  GRAPH ?w3 { ?s ?p ?o }
+}</pre>
+                <p>The three rows are the declared triples of <code>ex:gazetteStory</code> and nothing more:
+                <code>ex:Gazette ex:reports ex:haraldView</code> (the plain graph, not a counterpart: the citation is not followed),
+                <code>ex:Monument rdfs:subClassOf ex:Landmark</code> and <code>ex:OldBridge a ex:Monument</code>.
+                There is no <code>ex:OldBridge a ex:Landmark</code>: nothing is inferred in a circular counterpart.
+                Finally, the circular counterparts are marked in the graph of the counterpart that contains them, never in the default graph:
+                <code>SELECT ?c ?g WHERE { GRAPH dec:counterparts { ?w dec:counterpartOf ?x . ?c dec:counterpartOf ?g } GRAPH ?w { ?c a dec:circularWorld } }</code> returns
+                the two circular counterparts, one of <code>ex:gazetteStory</code> and one of <code>ex:haraldView</code>
+                (the second one belongs to the chain that starts from <code>ex:haraldView</code>).</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-othello" data-dec-version="2.0" heading="N15 - Othello believes it because Iago makes him believe it" collapsed>
+            <p class="comment">Othello believes that Desdemona loves Cassio, and the handkerchief was found with Cassio.
+                Iago believes something else (Desdemona loves Othello) and also believes that Othello believes the story about Cassio.
+                What Iago pictures inside his own mind is the graph <code>ex:othelloView</code> itself: read inside Iago's world the graph has the same
+                declared text and receives the same things, because what Venice takes for granted, written in a shared graph (every lieutenant is an officer),
+                reaches every world that is not verbatim, at every level of nesting. The inside belief and the outside belief therefore do not differ:
+                there is no counterpart, and the citation keeps the original name. What differs is what Iago himself believes,
+                which Othello's world does not receive.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+ex:Iago ex:believes ex:iagoView .
+ex:Othello ex:believes ex:othelloView .
+
+GRAPH ex:venetianCustoms {
+    ex:Lieutenant rdfs:subClassOf ex:Officer .
+}
+ex:venetianCustoms a dec:sharedWorld .
+
+GRAPH ex:iagoView {
+    ex:Desdemona ex:loves ex:Othello .
+    ex:Iago ex:planted ex:Handkerchief .
+    ex:Othello ex:believes ex:othelloView .
+}
+
+GRAPH ex:othelloView {
+    ex:Desdemona ex:loves ex:Cassio .
+    ex:Handkerchief ex:foundWith ex:Cassio .
+    ex:Cassio a ex:Lieutenant .
+}
+            </fv-sparql>
+            <div class="expect"><p>The default graph contains <code>ex:Iago ex:believes ex:iagoView</code> and
+                <code>ex:Othello ex:believes ex:othelloView</code>, the two worlds as doxastic, and the shared knowledge
+                <code>ex:Lieutenant rdfs:subClassOf ex:Officer</code>. It does not contain who loves whom. Graph <code>ex:iagoView</code>
+                contains <code>ex:Desdemona ex:loves ex:Othello</code>, the shared <code>ex:Lieutenant rdfs:subClassOf ex:Officer</code> and
+                <code>ex:Othello ex:believes ex:othelloView</code>, with the original name and not a counterpart (the type <code>ex:othelloView a dec:doxasticWorld</code> is written there too);
+                <code>SELECT ?c ?g WHERE { GRAPH dec:counterparts { ?c dec:counterpartOf ?g } }</code> returns no row.
+                What Othello believes, from outside:</p>
+<pre>SELECT ?type WHERE {
+  GRAPH ex:othelloView { ex:Cassio a ?type }
+  FILTER (?type IN (ex:Lieutenant, ex:Officer))
+}</pre>
+                <p>returns <code>ex:Lieutenant</code> and <code>ex:Officer</code>: Othello's belief received the shared knowledge.
+                What Iago believes that Othello believes, following the chain:</p>
+<pre>SELECT ?type WHERE {
+  ex:Iago ?p1 ?w1 .
+  ?p1 a dec:cognitivePredicate .
+  GRAPH ?w1 { ex:Othello ?p2 ?w2 }
+  ?p2 a dec:cognitivePredicate .
+  GRAPH ?w2 { ex:Cassio a ?type }
+  FILTER (?type IN (ex:Lieutenant, ex:Officer))
+}</pre>
+                <p>returns <code>ex:Lieutenant</code> and <code>ex:Officer</code>, the same answer: the world that Iago believes Othello to have is <code>ex:othelloView</code>,
+                with the same declared triples (<code>ex:Desdemona ex:loves ex:Cassio</code>, <code>ex:Handkerchief ex:foundWith ex:Cassio</code>) and the shared knowledge.
+                What Iago himself believes stays in his own graph: <code>ex:Desdemona ex:loves ?who</code> gives <code>ex:Othello</code> in <code>ex:iagoView</code>
+                and <code>ex:Cassio</code> in <code>ex:othelloView</code>, two different worlds. For an example in which what a world believes inside another one
+                differs from the graph itself, see N17 and N24.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-circular" data-dec-version="2.0" heading="N7 - Circular attribution" collapsed>
+            <p class="comment">Alice knows the graph <code>ex:cityChronicle</code>, and graph <code>ex:cityChronicle</code> says that Bruno believes
+                <code>ex:cityChronicle</code>. A world that cites itself is the graph itself: the citation is read as it is, with the original name,
+                and it is neither a counterpart nor a circle (circles through other worlds are in N13). The descent does not even start,
+                so the answer is finite.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+ex:knows a dec:epistemicPredicate .
+
+ex:Alice ex:knows ex:cityChronicle .
+
+GRAPH ex:cityChronicle {
+    ex:Bruno ex:believes ex:cityChronicle .
+    ex:Picasso ex:painted ex:Guernica .
+}
+            </fv-sparql>
+            <div class="expect"><p>The answer comes back at once, with no endless loop. The default graph contains
+                <code>ex:cityChronicle a dec:epistemicWorld</code> (not <code>dec:circularWorld</code>: it is a graph of reality)
+                and the content of <code>ex:cityChronicle</code>: <code>ex:Picasso ex:painted ex:Guernica</code>
+                and <code>ex:Bruno ex:believes ex:cityChronicle</code> as ordinary statements, because Alice knows it.
+                Graph <code>ex:cityChronicle</code> contains the same two triples: the object of <code>ex:Bruno ex:believes</code> is
+                <code>ex:cityChronicle</code> itself, under its own name, and the type that the world has with respect to itself,
+                <code>ex:cityChronicle a dec:doxasticWorld</code>, is written in the graph (in the default graph the world is epistemic).
+                The query <code>SELECT ?c ?g WHERE { GRAPH dec:counterparts { ?c dec:counterpartOf ?g } }</code> returns no row,
+                and no triple of the answer has <code>dec:circularWorld</code>.</p></div>
+        </fv-collapse>
+            <fv-collapse id="dec2-s-nested-more" heading="More examples" collapsed>
+        <fv-collapse id="dec2-chain" data-dec-version="2.0" heading="N14 - Alice believes that Bruno knows that Alice knows" collapsed>
+            <p class="comment">Alice believes that Bruno knows that she knows the party is a surprise party. Alice appears twice in the chain,
+                but each time in a different graph: <code>ex:aliceBelief</code>, <code>ex:brunoKnowledge</code> and <code>ex:aliceKnowledge</code>.
+                The Alice who knows inside Bruno's mind is not the Alice who believes in reality, so this is not a circle: no world is marked
+                as circular and every level is evaluated. What the innermost world says goes up through Bruno's knowledge
+                to Alice's belief, and is reasoned on at each step.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+ex:knows a dec:epistemicPredicate .
+
+ex:Alice ex:believes ex:aliceBelief .
+
+GRAPH ex:aliceBelief {
+    ex:Bruno ex:knows ex:brunoKnowledge .
+}
+
+GRAPH ex:brunoKnowledge {
+    ex:Alice ex:knows ex:aliceKnowledge .
+}
+
+GRAPH ex:aliceKnowledge {
+    ex:BirthdayParty a ex:SurpriseParty .
+    ex:SurpriseParty rdfs:subClassOf ex:Event .
+}
+            </fv-sparql>
+            <div class="expect"><p>The default graph contains <code>ex:aliceBelief a dec:doxasticWorld</code> and no
+                <code>dec:circularWorld</code> at all. No counterpart is generated: each cited graph is read in its context as it is, so the citations keep the original names (<code>GRAPH dec:counterparts</code> is empty)
+                and the type of each graph with respect to its container is written in the container. The default graph has the three cited graphs as <code>dec:doxasticWorld</code>. Graph <code>ex:aliceBelief</code> contains
+                <code>ex:Bruno ex:knows ex:brunoKnowledge</code> and <code>ex:Alice ex:knows ex:aliceKnowledge</code>
+                (this one came up from Bruno's knowledge), with <code>ex:brunoKnowledge</code> and <code>ex:aliceKnowledge a dec:epistemicWorld</code>,
+                the party facts that came up from the innermost world (<code>ex:BirthdayParty a ex:SurpriseParty</code>,
+                <code>ex:SurpriseParty rdfs:subClassOf ex:Event</code>) and the inferred <code>ex:BirthdayParty a ex:Event</code>.
+                Graph <code>ex:brunoKnowledge</code> contains <code>ex:Alice ex:knows ex:aliceKnowledge</code> and <code>ex:aliceKnowledge a dec:epistemicWorld</code>,
+                the same party facts and the same inference.
+                Graph <code>ex:aliceKnowledge</code> contains its two declared triples and the inferred <code>ex:BirthdayParty a ex:Event</code>, with no type.
+                Nothing reaches reality. The query</p>
+<pre>SELECT ?g ?who ?w WHERE { GRAPH ?g { ?who ex:knows ?w } }</pre>
+                <p>returns three rows: <code>ex:aliceBelief</code> with <code>ex:Bruno</code> and <code>ex:brunoKnowledge</code>,
+                <code>ex:aliceBelief</code> with <code>ex:Alice</code> and <code>ex:aliceKnowledge</code>, and
+                <code>ex:brunoKnowledge</code> with <code>ex:Alice</code> and <code>ex:aliceKnowledge</code>.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-guernica" data-dec-version="2.0" heading="N9 - Nested scene: Guernica" collapsed>
+            <p class="comment">Alice knows Zervos's documentation, which says that Picasso painted Guernica.
+                Bruno, a student, believes that Vasari wrote the same text.
+                The graph <code>ex:guernicaText</code> is cited twice, in two different contexts, and in both it is epistemic: it is not changed, and it keeps its own name.
+                The knowledge attributed to Zervos enters Alice's world and then reality.
+                The content attributed to Vasari enters Bruno's world and stops there: reality does not say that
+                Vasari wrote anything. That Picasso painted Guernica is also available in reality through
+                Alice, but this does not make Bruno's attribution true.</p>
+            <fv-sparql>
+ex:knows a dec:epistemicPredicate .
+ex:wrote a dec:epistemicPredicate .
+ex:believes a dec:doxasticPredicate .
+
+GRAPH ex:guernicaText { ex:Picasso ex:painted ex:Guernica . }
+
+GRAPH ex:aliceKnowledge { ex:Zervos ex:wrote ex:guernicaText . }
+GRAPH ex:brunoBelief { ex:Vasari ex:wrote ex:guernicaText . }
+
+ex:Alice ex:knows ex:aliceKnowledge .
+ex:Bruno ex:believes ex:brunoBelief .
+
+ex:Vasari ex:diedIn 1574 .
+ex:Guernica ex:createdIn 1937 .
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:Picasso ex:painted ex:Guernica</code> and
+                <code>ex:Zervos ex:wrote ex:guernicaText</code>, which arrive through Alice, with
+                <code>ex:aliceKnowledge a dec:epistemicWorld</code>. It contains <code>ex:brunoBelief a dec:doxasticWorld</code>
+                and does <b>not</b> contain <code>ex:Vasari ex:wrote ex:guernicaText</code>.
+                The default graph has <code>ex:guernicaText a dec:epistemicWorld</code> too, because Alice's world gives it to reality.
+                Graph <code>ex:aliceKnowledge</code> contains <code>ex:Zervos ex:wrote ex:guernicaText</code>,
+                <code>ex:guernicaText a dec:epistemicWorld</code> and
+                <code>ex:Picasso ex:painted ex:Guernica</code>.
+                Graph <code>ex:brunoBelief</code> contains <code>ex:Vasari ex:wrote ex:guernicaText</code>, again
+                <code>ex:guernicaText a dec:epistemicWorld</code> (with respect to Bruno's world) and <code>ex:Picasso ex:painted ex:Guernica</code>.
+                No counterpart is generated.
+                Graph <code>ex:guernicaText</code> as seen from reality keeps only its declared triple.
+                The dates of Vasari and Guernica are ordinary facts in the default graph: by themselves
+                they do not produce a disagreement.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-conjecture-proven" data-dec-version="2.0" heading="N1 - A conjecture that is proven" collapsed>
+            <p class="comment">A <code>dec:epistemicWorld</code> that is also a <code>dec:conjecturalWorld</code>: one world with both types.
+                Alice supposes the content of graph <code>ex:rexClassification</code> and Bruce knows it. The same graph is cited
+                with a conjectural and with an epistemic predicate in the same context, so it is one world, and
+                it has both types.</p>
+            <fv-sparql>
+ex:supposes a dec:conjecturalPredicate .
+ex:knows a dec:epistemicPredicate .
+
+ex:Alice ex:supposes ex:rexClassification .
+ex:Bruce ex:knows ex:rexClassification .
+
+GRAPH ex:rexClassification {
+    ex:Rex a ex:Dog .
+    ex:Dog rdfs:subClassOf ex:Animal .
+}
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:rexClassification a dec:epistemicWorld</code> and
+                <code>ex:rexClassification a dec:conjecturalWorld</code>: there is one world, not two, with both types. Since the world is epistemic its content is true, and its local inferences
+                become facts in the default graph: <code>ex:Rex a ex:Dog</code>, <code>ex:Dog rdfs:subClassOf ex:Animal</code>
+                and the inferred <code>ex:Rex a ex:Animal</code> all appear in the default graph.
+                Graph <code>ex:rexClassification</code> contains the same three triples, plus the two attribution triples it also receives from reality:
+                <code>ex:Alice ex:supposes ex:rexClassification</code> and <code>ex:Bruce ex:knows ex:rexClassification</code>, and the two type statements about itself written in reality.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-belief-proven" data-dec-version="2.0" heading="N2 - A belief that is proven" collapsed>
+            <p class="comment">Two attributions of graph <code>ex:rexClassification</code> by different actors: a world that is epistemic and also doxastic.
+                Alice believes <code>ex:rexClassification</code> and Bruce knows it, so <code>ex:rexClassification</code> has both types; since every epistemic world is also doxastic, the answer writes only the most specific one.
+                Unlike N1 and N2b, the graph does not contain the attribution triples of reality: only a conjectural world receives reality; an epistemic world contributes to it, and a doxastic world receives only the shared worlds.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+ex:knows a dec:epistemicPredicate .
+
+ex:Alice ex:believes ex:rexClassification .
+ex:Bruce ex:knows ex:rexClassification .
+
+GRAPH ex:rexClassification {
+    ex:Rex a ex:Dog .
+    ex:Dog rdfs:subClassOf ex:Animal .
+}
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:rexClassification a dec:epistemicWorld</code>, and not
+                <code>ex:rexClassification a dec:doxasticWorld</code>: the answer writes only the most specific type,
+                and the world does not lose its doxastic nature (it is still believed by Alice), which is implied by the epistemic one.
+                It also contains the content of <code>ex:rexClassification</code> with its inference: <code>ex:Rex a ex:Dog</code>,
+                <code>ex:Dog rdfs:subClassOf ex:Animal</code>, <code>ex:Rex a ex:Animal</code>.
+                Alice's belief turns out to be knowledge because someone else knows it.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-belief-conjecture" data-dec-version="2.0" heading="N2b - A belief and a conjecture on the same graph" collapsed>
+            <p class="comment">Alice believes <code>ex:dogTaxonomy</code> and Bruce supposes it. The world is both conjectural and doxastic (every conjectural world is doxastic, and the answer writes only the conjectural type):
+                it receives reality and does not permeate into it. Reality knows that Rex is a dog; graph <code>ex:dogTaxonomy</code> knows that dogs are animals.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+ex:supposes a dec:conjecturalPredicate .
+
+ex:Rex a ex:Dog .
+
+ex:Alice ex:believes ex:dogTaxonomy .
+ex:Bruce ex:supposes ex:dogTaxonomy .
+
+GRAPH ex:dogTaxonomy {
+    ex:Dog rdfs:subClassOf ex:Animal .
+}
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:dogTaxonomy a dec:conjecturalWorld</code>, and not <code>ex:dogTaxonomy a dec:doxasticWorld</code>, and does <b>not</b> contain
+                <code>ex:Rex a ex:Animal</code>: a conjecture does not become a fact.
+                Graph <code>ex:dogTaxonomy</code> contains <code>ex:Dog rdfs:subClassOf ex:Animal</code>,
+                the fact <code>ex:Rex a ex:Dog</code> received from reality, the conjectural inference
+                <code>ex:Rex a ex:Animal</code>, and the attribution triples it also receives from reality:
+                <code>ex:Alice ex:believes ex:dogTaxonomy</code> and <code>ex:Bruce ex:supposes ex:dogTaxonomy</code>, and the type statement about itself written in reality, <code>ex:dogTaxonomy a dec:conjecturalWorld</code>.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-relative-reality" data-dec-version="2.0" heading="N24 - Reality is relative: Bruno conjectures inside Alice's belief" collapsed>
+            <p class="comment">In reality whales are mammals. Alice believes that whales are fish. Inside Alice's belief, Bruno conjectures something about Moby Dick.
+                Permeation always stops at the level that defines the world: a nested world's reality is the effective content of the world that contains it.
+                Bruno's conjecture receives Alice's belief, not the real world. Carla, instead, makes the same conjecture directly in reality,
+                and her conjecture receives the real world. The two conjectures are written in the same way and reason in different ways.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+ex:conjectures a dec:conjecturalPredicate .
+
+ex:Whale rdfs:subClassOf ex:Mammal .
+
+ex:Alice ex:believes ex:aliceView .
+GRAPH ex:aliceView {
+    ex:Whale rdfs:subClassOf ex:Fish .
+    ex:Bruno ex:conjectures ex:mobyConjecture .
+}
+GRAPH ex:mobyConjecture {
+    ex:MobyDick a ex:Whale .
+}
+
+ex:Carla ex:conjectures ex:mobyConjecture .
+            </fv-sparql>
+            <div class="expect"><p>Carla's conjecture, from outside:</p>
+<pre>SELECT ?kind WHERE {
+  ex:Carla ex:conjectures ?w .
+  GRAPH ?w { ex:MobyDick a ?kind }
+  FILTER (?kind IN (ex:Fish, ex:Mammal))
+}</pre>
+                <p>returns <code>ex:Mammal</code>. Bruno's conjecture, nested in Alice's belief:</p>
+<pre>SELECT ?kind WHERE {
+  ex:Alice ex:believes ?a .
+  GRAPH ?a { ex:Bruno ex:conjectures ?w }
+  GRAPH ?w { ex:MobyDick a ?kind }
+  FILTER (?kind IN (ex:Fish, ex:Mammal))
+}</pre>
+                <p>returns <code>ex:Fish</code> and not <code>ex:Mammal</code>: the conjecture inside the belief received what is true for Alice.
+                Nothing of Bruno's conjecture reaches reality, and the default graph does not say that Moby Dick is a fish.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-conjecture-in-knowledge" data-dec-version="2.0" heading="N25 - A conjecture inside knowledge receives it and gives nothing back" collapsed>
+            <p class="comment">In reality every animal is a living being. Alice knows a biology book, which says that whales are mammals and that mammals are animals.
+                Inside the book, Bruno conjectures that Moby Dick is a whale. The work goes from the inside to the outside: Bruno's conjecture receives the book,
+                with what the book receives, but not reality, so it does not know that animals are living beings. It makes its own inferences and gives nothing back:
+                reality receives the knowledge of the book, including the fact that Bruno makes a conjecture, but not the content of the conjecture.</p>
+            <fv-sparql>
+ex:knows a dec:epistemicPredicate .
+ex:conjectures a dec:conjecturalPredicate .
+
+ex:Animal rdfs:subClassOf ex:Living .
+
+ex:Alice ex:knows ex:biologyBook .
+GRAPH ex:biologyBook {
+    ex:Whale rdfs:subClassOf ex:Mammal .
+    ex:Mammal rdfs:subClassOf ex:Animal .
+    ex:Bruno ex:conjectures ex:mobyConjecture .
+}
+GRAPH ex:mobyConjecture {
+    ex:MobyDick a ex:Whale .
+}
+            </fv-sparql>
+            <div class="expect"><p>What Bruno's conjecture, nested in the book that Alice knows, says that Moby Dick is:</p>
+<pre>SELECT ?kind WHERE {
+  ex:Alice ex:knows ?k .
+  GRAPH ?k { ex:Bruno ex:conjectures ?c }
+  GRAPH ?c { ex:MobyDick a ?kind }
+  FILTER (?kind IN (ex:Mammal, ex:Animal, ex:Living))
+}</pre>
+                <p>returns <code>ex:Mammal</code> and <code>ex:Animal</code>, and not <code>ex:Living</code>: the conjecture received the book, which
+                says that mammals are animals, and not reality, which says that animals are living beings.</p>
+                <p>Nothing comes back from the conjecture. Graph <code>ex:biologyBook</code> does not contain <code>ex:MobyDick a ex:Animal</code>,
+                and the default graph contains neither <code>ex:MobyDick a ex:Animal</code> nor <code>ex:MobyDick a ex:Whale</code>. The default graph does contain
+                <code>ex:Mammal rdfs:subClassOf ex:Animal</code>, because the book is knowledge, and <code>ex:Bruno ex:conjectures ex:mobyConjecture</code>,
+                the citation of the conjecture that the book contains.</p></div>
+        </fv-collapse>
+            </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="dec2-s-syntaxes" data-hidden heading="6. Equivalence of RDF syntaxes" collapsed>
+            <div class="comment">
+                <p>The same worlds can be written with named graphs, with classic reification or with RDF 1.2 triple terms (rdf-star), even mixing the three in the same dataset. The reasoner treats them as equivalent: unnamed worlds that are the same in the same context are grouped, whatever the syntax used to write them.</p>
+            </div>
+        <fv-collapse id="dec2-unnamed-rdfstar" data-dec-version="2.0" heading="N5 - Unnamed worlds grouped (rdf-star)" collapsed>
+            <p class="comment">Alice believes two facts, stated separately and without a graph name: that
+                <code>ex:Rex</code> is a dog, and that dogs are animals. All the contents cited with the same actor and
+                the same predicate in the same context are one single world, Alice's beliefs in reality,
+                and inference crosses from one content to the other.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+ex:Alice ex:believes << ex:Rex a ex:Dog >> .
+ex:Alice ex:believes << ex:Dog rdfs:subClassOf ex:Animal >> .
+            </fv-sparql>
+            <p class="expect">The answer contains the two declared triples and, in addition,
+                <code>ex:Alice ex:believes << ex:Rex a ex:Animal >></code>: the consequence is returned in rdf-star form,
+                the same form used to insert the data. The world is doxastic, so reality receives nothing:
+                the default graph does <b>not</b> contain a plain <code>ex:Rex a ex:Animal</code>.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-unnamed-mixed" data-dec-version="2.0" heading="N5d - Unnamed worlds grouped (mixed syntax)" collapsed>
+            <p class="comment">The same example as N5 and N5b, with one content in rdf-star and the other in reification:
+                same actor, same predicate, same context, so one single world, and inference crosses from one content
+                to the other.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+ex:Alice ex:believes << ex:Rex a ex:Dog >> .
+
+ex:Alice ex:believes ex:dogsAreAnimals .
+ex:dogsAreAnimals a rdf:Statement ;
+    rdf:subject ex:Dog ;
+    rdf:predicate rdfs:subClassOf ;
+    rdf:object ex:Animal .
+            </fv-sparql>
+            <p class="expect">Besides the declared data, the consequence is returned cited by
+                <code>ex:Alice ex:believes</code> in both forms, once each: as
+                <code>&lt;&lt; ex:Rex a ex:Animal &gt;&gt;</code> and as a reified statement (a blank node with
+                <code>rdf:subject ex:Rex</code>, <code>rdf:predicate rdf:type</code>,
+                <code>rdf:object ex:Animal</code>), because a consequence returns in every original form present in the world.
+                The world is doxastic, so the default graph does <b>not</b> contain a plain
+                <code>ex:Rex a ex:Animal</code>.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-unnamed-in-named" data-dec-version="2.0" heading="N17 - An unnamed belief inside a named graph" collapsed>
+            <p class="comment">Iago's graph says that Othello believes two things, written without a graph name (rdf-star).
+                As in N5, the two contents have the same actor and the same predicate in the same context, so they are one world;
+                since they are cited inside <code>ex:iagoView</code>, that world is a counterpart, with an opaque name,
+                independent of everything else. Iago's own rule, that lieutenants are officers, is not received by what Othello believes
+                inside Iago's world.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+ex:Iago ex:believes ex:iagoView .
+
+GRAPH ex:iagoView {
+    ex:Othello ex:believes << ex:Desdemona ex:loves ex:Cassio >> .
+    ex:Othello ex:believes << ex:Handkerchief ex:foundWith ex:Cassio >> .
+    ex:Cassio a ex:Lieutenant .
+    ex:Lieutenant rdfs:subClassOf ex:Officer .
+}
+            </fv-sparql>
+            <div class="expect"><p>The default graph contains <code>ex:Iago ex:believes ex:iagoView</code> and
+                <code>ex:iagoView a dec:doxasticWorld</code>. Graph <code>ex:iagoView</code> contains the declared triples and the inferred
+                <code>ex:Cassio a ex:Officer</code>, and <code>ex:Othello ex:believes</code> a counterpart (one, not two).
+                The query</p>
+<pre>SELECT (COUNT(DISTINCT ?cp) AS ?counterparts) (COUNT(?form) AS ?forms)
+WHERE { GRAPH dec:counterparts { ?cp dec:counterpartOf ?form } }</pre>
+                <p>returns 1 and 2: one counterpart, which is the counterpart of both original forms, <code>&lt;&lt; ex:Desdemona ex:loves ex:Cassio &gt;&gt;</code>
+                and <code>&lt;&lt; ex:Handkerchief ex:foundWith ex:Cassio &gt;&gt;</code>. Reading its content through the chain:</p>
+<pre>SELECT ?s ?p ?o WHERE {
+  ex:Iago ?p1 ?w1 .
+  ?p1 a dec:cognitivePredicate .
+  GRAPH ?w1 { ex:Othello ?p2 ?w2 }
+  ?p2 a dec:cognitivePredicate .
+  GRAPH ?w2 { ?s ?p ?o }
+  FILTER (?s IN (ex:Desdemona, ex:Handkerchief))
+}</pre>
+                <p>returns <code>ex:Desdemona ex:loves ex:Cassio</code> and <code>ex:Handkerchief ex:foundWith ex:Cassio</code>. In the counterpart,
+                <code>ex:Cassio a ?type</code> returns no row, while in <code>ex:iagoView</code> it returns <code>ex:Lieutenant</code> and <code>ex:Officer</code> (and the generic <code>owl:Thing</code> and <code>rdfs:Resource</code>, which the base reasoner gives to every individual).</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-three-syntaxes" data-dec-version="2.0" heading="N21 - The same belief in three syntaxes" collapsed>
+            <p class="comment">Reality says that Clark and Superman are the same person. Lois believes that Superman flies, written as a named graph;
+                Jimmy believes it, written as a classic reification; Perry believes it, written as a triple term.
+                With <code>true</code> the three beliefs behave in the same way, and the identity stays out of all of them.</p>
+            <fv-sparql>
+[] dec:useCounterparts true .
+
+ex:believes a dec:doxasticPredicate .
+
+ex:Clark owl:sameAs ex:Superman .
+
+ex:Lois ex:believes ex:loisView .
+GRAPH ex:loisView {
+    ex:Superman a ex:Flyer .
+}
+
+ex:Jimmy ex:believes ex:jimmyStatement .
+ex:jimmyStatement a rdf:Statement ;
+    rdf:subject ex:Superman ;
+    rdf:predicate rdf:type ;
+    rdf:object ex:Flyer .
+
+ex:Perry ex:believes << ex:Superman a ex:Flyer >> .
+            </fv-sparql>
+            <div class="expect"><p>Three queries, one for each form:</p>
+<pre>SELECT ?who WHERE { GRAPH ex:loisView { ?who a ex:Flyer } }
+
+SELECT ?who WHERE {
+  ex:Jimmy ex:believes ?s .
+  ?s rdf:subject ?who ; rdf:predicate rdf:type ; rdf:object ex:Flyer
+}
+
+SELECT ?who WHERE { ex:Perry ex:believes &lt;&lt; ?who a ex:Flyer &gt;&gt; }</pre>
+                <p>all three return only <code>ex:Superman</code>: Clark does not fly in any of the three beliefs, whatever the syntax.
+                With <code>[] dec:useCounterparts "auto"</code>, which reproduces plain Fuseki, the classic reification is transparent:
+                the second query also returns <code>ex:Clark</code>, while named graphs and triple terms stay opaque. With <code>[] dec:useCounterparts false</code> the three queries all return <code>ex:Superman</code> and <code>ex:Clark</code>: the identity holds in the three beliefs, whatever the syntax.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-three-syntaxes-f" data-dec-version="2.0" heading="N21f - The same belief in three syntaxes, with transparency" collapsed>
+            <p class="comment">The same data as N21, with <code>false</code>. The three syntaxes stay equivalent to each other, but now the identity of reality
+                enters all three beliefs, so none of them keeps Superman and Clark apart.</p>
+            <fv-sparql>
+[] dec:useCounterparts false .
+
+ex:believes a dec:doxasticPredicate .
+
+ex:Clark owl:sameAs ex:Superman .
+
+ex:Lois ex:believes ex:loisView .
+GRAPH ex:loisView {
+    ex:Superman a ex:Flyer .
+}
+
+ex:Jimmy ex:believes ex:jimmyStatement .
+ex:jimmyStatement a rdf:Statement ;
+    rdf:subject ex:Superman ;
+    rdf:predicate rdf:type ;
+    rdf:object ex:Flyer .
+
+ex:Perry ex:believes << ex:Superman a ex:Flyer >> .
+            </fv-sparql>
+            <div class="expect"><p>The three queries of N21 (named graph, reification, triple term)</p>
+<pre>SELECT ?who WHERE { GRAPH ex:loisView { ?who a ex:Flyer } }
+
+SELECT ?who WHERE {
+  ex:Jimmy ex:believes ?s .
+  ?s rdf:subject ?who ; rdf:predicate rdf:type ; rdf:object ex:Flyer
+}
+
+SELECT ?who WHERE { ex:Perry ex:believes &lt;&lt; ?who a ex:Flyer &gt;&gt; }</pre>
+                <p>all return <code>ex:Superman</code> and <code>ex:Clark</code> (with <code>true</code> only <code>ex:Superman</code>). What does not change is the equivalence:
+                whatever the syntax, the answer is the same.</p></div>
+        </fv-collapse>
+            <fv-collapse id="dec2-s-syntaxes-more" heading="More examples" collapsed>
+        <fv-collapse id="dec2-unnamed-reification" data-dec-version="2.0" heading="N5b - Unnamed worlds grouped (reification)" collapsed>
+            <p class="comment">The same example as N5, written with classic reification: two statement nodes cited
+                by Alice with the same predicate. Both nodes have <code>rdf:subject</code>,
+                <code>rdf:predicate</code> and <code>rdf:object</code>, so they are complete and form one world.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+ex:Alice ex:believes ex:rexIsDog .
+ex:rexIsDog a rdf:Statement ;
+    rdf:subject ex:Rex ;
+    rdf:predicate rdf:type ;
+    rdf:object ex:Dog .
+
+ex:Alice ex:believes ex:dogsAreAnimals .
+ex:dogsAreAnimals a rdf:Statement ;
+    rdf:subject ex:Dog ;
+    rdf:predicate rdfs:subClassOf ;
+    rdf:object ex:Animal .
+            </fv-sparql>
+            <p class="expect">Besides the two reified statements, the answer contains a new reified statement
+                (a blank node with <code>rdf:subject ex:Rex</code>, <code>rdf:predicate rdf:type</code>,
+                <code>rdf:object ex:Animal</code>) cited by <code>ex:Alice ex:believes</code>: the consequence returns
+                in reified form. The default graph does <b>not</b> contain a plain <code>ex:Rex a ex:Animal</code>.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-unnamed-separate" data-dec-version="2.0" heading="N5c - Unnamed worlds that stay separate" collapsed>
+            <p class="comment">The control case of N5: the two contents are cited by different actors
+                (Alice and Bruno), so they are two different worlds and inference does not cross between them.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+ex:Alice ex:believes << ex:Rex a ex:Dog >> .
+ex:Bruno ex:believes << ex:Dog rdfs:subClassOf ex:Animal >> .
+            </fv-sparql>
+            <p class="expect">The answer contains only the two declared triples. There is no
+                <code>ex:Alice ex:believes << ex:Rex a ex:Animal >></code>, no
+                <code>ex:Bruno ex:believes << ex:Rex a ex:Animal >></code> and no plain <code>ex:Rex a ex:Animal</code>
+                in the default graph.</p>
+        </fv-collapse>
+            </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="dec2-s-opacity" data-hidden heading="7. Referential opacity and transparency" collapsed>
+            <div class="comment">
+                <p>The option <code>dec:useCounterparts</code> decides whether identity (<code>owl:sameAs</code>) crosses the boundary of cognitive worlds.
+                With <code>true</code> (opacity, recommended) a world is closed to the identities that hold outside it, unless it receives them (a shared world, or a conjecture that receives reality).
+                With <code>false</code> (transparency) a true <code>owl:sameAs</code> applies inside cognitive worlds too, with the expected paradoxes: if Lois Lane believes that Superman can fly and Superman is Clark Kent, she is also taken to believe that Clark Kent can fly.
+                With <code>auto</code> the behaviour is that of plain Fuseki: named graphs and triple terms are opaque, classic reification is transparent.</p>
+                <p>The option can be changed in a single dataset by writing <code>[] dec:useCounterparts false .</code> in it.</p>
+            </div>
+        <fv-collapse id="dec2-lois" data-dec-version="2.0" heading="N18 - Lois Lane believes that Superman flies" collapsed>
+            <p class="comment">In reality Clark Kent and Superman are the same person. Lois believes that Superman flies and does not know the identity.
+                With <code>true</code> the identity that is true in reality does not enter her belief: inside it, <code>ex:Clark</code> and
+                <code>ex:Superman</code> are two different individuals.</p>
+            <fv-sparql>
+[] dec:useCounterparts true .
+
+ex:believes a dec:doxasticPredicate .
+
+ex:Clark owl:sameAs ex:Superman .
+
+ex:Lois ex:believes ex:loisView .
+
+GRAPH ex:loisView {
+    ex:Superman a ex:Flyer .
+}
+            </fv-sparql>
+            <div class="expect"><p>The query</p>
+<pre>SELECT ?who WHERE { GRAPH ex:loisView { ?who a ex:Flyer } }</pre>
+                <p>returns only <code>ex:Superman</code>: Lois believes that Superman flies and does not believe that Clark flies.
+                Change the first line to <code>[] dec:useCounterparts false</code> and run it again: the query returns <code>ex:Superman</code>
+                and <code>ex:Clark</code>. With transparency an identity that is true in reality holds in every belief too, so Lois is taken to believe
+                something she never wrote and would deny (the classic paradox of substitution in belief contexts).</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-lois-office" data-dec-version="2.0" heading="N19 - Lois learns the identity at the Daily Planet" collapsed>
+            <p class="comment">The data of N18 with <code>true</code>, plus a shared world: in the newsroom everybody knows that Clark and Superman
+                are the same person, and Lois receives that world. Opacity protects a world from what is true outside, not from what the world
+                itself receives.</p>
+            <fv-sparql>
+[] dec:useCounterparts true .
+
+ex:believes a dec:doxasticPredicate .
+
+ex:Clark owl:sameAs ex:Superman .
+
+GRAPH ex:dailyPlanetOffice {
+    ex:Clark owl:sameAs ex:Superman .
+}
+ex:dailyPlanetOffice a dec:sharedWorld .
+
+ex:Lois ex:believes ex:loisView .
+
+GRAPH ex:loisView {
+    ex:Superman a ex:Flyer .
+}
+            </fv-sparql>
+            <div class="expect"><p>The query</p>
+<pre>SELECT ?who WHERE { GRAPH ex:loisView { ?who a ex:Flyer } }</pre>
+                <p>returns <code>ex:Superman</code> and <code>ex:Clark</code>, even with <code>true</code>: the identity reached Lois's belief
+                from <code>ex:dailyPlanetOffice</code>. Remove the shared world and the answer goes back to N18 (only <code>ex:Superman</code>).</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-passport" data-dec-version="2.0" heading="N20 - Two names, one passport: an identity derived by OWL" collapsed>
+            <p class="comment">Nobody writes <code>owl:sameAs</code> here. The passport number is an inverse functional property: Mr Black and Mr White
+                hold passports with the same number, so reality derives that they are the same person. Maria believes that Mr White is a generous donor.
+                With <code>true</code> the derived identity stays outside her belief, exactly as a written <code>owl:sameAs</code> would.</p>
+            <fv-sparql>
+[] dec:useCounterparts true .
+
+ex:believes a dec:doxasticPredicate .
+
+ex:passportNumber a owl:InverseFunctionalProperty .
+ex:MrBlack ex:passportNumber "X1234567" .
+ex:MrWhite ex:passportNumber "X1234567" .
+
+ex:Maria ex:believes ex:mariaView .
+
+GRAPH ex:mariaView {
+    ex:MrWhite a ex:Donor .
+}
+            </fv-sparql>
+            <div class="expect"><p>The default graph contains <code>ex:MrBlack owl:sameAs ex:MrWhite</code>, derived from the passport number.
+                The query</p>
+<pre>SELECT ?who WHERE { GRAPH ex:mariaView { ?who a ex:Donor } }</pre>
+                <p>returns only <code>ex:MrWhite</code>. With <code>[] dec:useCounterparts false</code> it returns <code>ex:MrWhite</code>
+                and <code>ex:MrBlack</code>: the identity derived in reality holds in the belief too.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-s-opacity-false" heading="Transparency: the same examples with useCounterparts false" collapsed>
+            <div class="comment">
+                <p>The data of N18, N19 and N20, written again with <code>[] dec:useCounterparts false .</code> inside the dataset, plus two examples on world names and on verbatim worlds.
+                Compare each one with its version with <code>true</code>.</p>
+            </div>
+        <fv-collapse id="dec2-lois-f" data-dec-version="2.0" heading="N18f - Lois Lane, with transparency" collapsed>
+            <p class="comment">The same data as N18, with <code>false</code>. The identity that is true in reality applies inside Lois's belief too,
+                so the belief is read as if she knew that Clark and Superman are one person.</p>
+            <fv-sparql>
+[] dec:useCounterparts false .
+
+ex:believes a dec:doxasticPredicate .
+
+ex:Clark owl:sameAs ex:Superman .
+
+ex:Lois ex:believes ex:loisView .
+
+GRAPH ex:loisView {
+    ex:Superman a ex:Flyer .
+}
+            </fv-sparql>
+            <div class="expect"><p>The query</p>
+<pre>SELECT ?who WHERE { GRAPH ex:loisView { ?who a ex:Flyer } }</pre>
+                <p>returns <code>ex:Superman</code> and <code>ex:Clark</code> (with <code>true</code> in N18 it returned only <code>ex:Superman</code>):
+                Lois believes that Clark flies, although she never wrote it and would deny it. This is the classic paradox of substitution in belief contexts:
+                the identity true in reality holds inside her belief.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-lois-office-f" data-dec-version="2.0" heading="N19f - The Daily Planet, with transparency" collapsed>
+            <p class="comment">The same data as N19, with <code>false</code>. Here the shared world adds nothing: with transparency the identity
+                already reaches Lois's belief from reality.</p>
+            <fv-sparql>
+[] dec:useCounterparts false .
+
+ex:believes a dec:doxasticPredicate .
+
+ex:Clark owl:sameAs ex:Superman .
+
+GRAPH ex:dailyPlanetOffice {
+    ex:Clark owl:sameAs ex:Superman .
+}
+ex:dailyPlanetOffice a dec:sharedWorld .
+
+ex:Lois ex:believes ex:loisView .
+
+GRAPH ex:loisView {
+    ex:Superman a ex:Flyer .
+}
+            </fv-sparql>
+            <div class="expect"><p>The query</p>
+<pre>SELECT ?who WHERE { GRAPH ex:loisView { ?who a ex:Flyer } }</pre>
+                <p>returns <code>ex:Superman</code> and <code>ex:Clark</code>, the same answer as N19 with <code>true</code>, but for a different reason:
+                with <code>true</code> the identity enters only because the belief receives the shared world; with <code>false</code> it enters anyway,
+                so removing the shared world changes nothing (the answer stays the one of N18f).</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-passport-f" data-dec-version="2.0" heading="N20f - The passport, with transparency" collapsed>
+            <p class="comment">The same data as N20, with <code>false</code>. The identity that OWL derives from the passport number enters Maria's belief
+                exactly as a written <code>owl:sameAs</code> would.</p>
+            <fv-sparql>
+[] dec:useCounterparts false .
+
+ex:believes a dec:doxasticPredicate .
+
+ex:passportNumber a owl:InverseFunctionalProperty .
+ex:MrBlack ex:passportNumber "X1234567" .
+ex:MrWhite ex:passportNumber "X1234567" .
+
+ex:Maria ex:believes ex:mariaView .
+
+GRAPH ex:mariaView {
+    ex:MrWhite a ex:Donor .
+}
+            </fv-sparql>
+            <div class="expect"><p>The default graph contains <code>ex:MrBlack owl:sameAs ex:MrWhite</code>, derived from the passport number.
+                The query</p>
+<pre>SELECT ?who WHERE { GRAPH ex:mariaView { ?who a ex:Donor } }</pre>
+                <p>returns <code>ex:MrWhite</code> and <code>ex:MrBlack</code> (with <code>true</code> in N20 only <code>ex:MrWhite</code>):
+                Maria is taken to believe that Mr Black is a generous donor, though she does not know that he is Mr White.
+                It makes no difference whether the identity is written or derived: with transparency both enter the belief.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-same-worlds-f" data-dec-version="2.0" heading="N22f - Two names for one world" collapsed>
+            <p class="comment">Reality says that <code>ex:w1</code> and <code>ex:w2</code> are the same thing, and both names are cited by a cognitive predicate:
+                Lois believes <code>ex:w1</code>, Jimmy believes <code>ex:w2</code>. The graph <code>ex:w1</code> says that Superman flies,
+                the graph <code>ex:w2</code> that he is strong. With <code>false</code> an identity between two cited worlds makes them one world.</p>
+            <fv-sparql>
+[] dec:useCounterparts false .
+
+ex:believes a dec:doxasticPredicate .
+
+ex:w1 owl:sameAs ex:w2 .
+
+ex:Lois ex:believes ex:w1 .
+ex:Jimmy ex:believes ex:w2 .
+
+GRAPH ex:w1 {
+    ex:Superman a ex:Flyer .
+}
+GRAPH ex:w2 {
+    ex:Superman a ex:Strong .
+}
+            </fv-sparql>
+            <div class="expect"><p>The queries</p>
+<pre>SELECT ?t WHERE { GRAPH ex:w1 { ex:Superman a ?t } }
+SELECT ?t WHERE { GRAPH ex:w2 { ex:Superman a ?t } }</pre>
+                <p>both return <code>ex:Flyer</code> and <code>ex:Strong</code> (and the generic <code>owl:Thing</code> and <code>rdfs:Resource</code>, which the base reasoner gives to every individual): the two graphs have been merged into one world, so each one contains what the other said.
+                With <code>[] dec:useCounterparts true</code> the same data leaves two separate worlds (the first query returns only <code>ex:Flyer</code>, the second only
+                <code>ex:Strong</code>, in both cases besides the two generic types): the identity between the names stays a fact of reality and does not merge the contents of the worlds.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-verbatim-f" data-dec-version="2.0" heading="N23f - Transparency and verbatim worlds" collapsed>
+            <p class="comment">A verbatim world contains only what is asserted in it: no inference. Perry quotes a note saying that Superman flies; Jimmy quotes a note
+                that carries its own identity, <code>ex:Kal owl:sameAs ex:Hero</code>. Reality says that Clark and Superman are the same person.
+                With <code>false</code> an identity that holds in a context applies to the worlds cited there, verbatim ones included; an identity written
+                inside a verbatim world does not, because a verbatim world draws no consequences from what it says.</p>
+            <fv-sparql>
+[] dec:useCounterparts false .
+
+ex:quotes a dec:verbatimPredicate .
+
+ex:Clark owl:sameAs ex:Superman .
+
+ex:Perry ex:quotes ex:perryNote .
+GRAPH ex:perryNote {
+    ex:Superman a ex:Flyer .
+}
+
+ex:Jimmy ex:quotes ex:jimmyNote .
+GRAPH ex:jimmyNote {
+    ex:Kal owl:sameAs ex:Hero .
+    ex:Hero a ex:Strong .
+}
+            </fv-sparql>
+            <div class="expect"><p>The query</p>
+<pre>SELECT ?who WHERE { GRAPH ex:perryNote { ?who a ex:Flyer } }</pre>
+                <p>returns <code>ex:Superman</code> and <code>ex:Clark</code> (with <code>true</code> only <code>ex:Superman</code>): the identity of reality reaches the quoted note.
+                The query</p>
+<pre>SELECT ?who WHERE { GRAPH ex:jimmyNote { ?who a ex:Strong } }</pre>
+                <p>returns only <code>ex:Hero</code>, with <code>false</code> as with <code>true</code>: the note quotes the identity between Kal and Hero, it does not use it.</p></div>
+        </fv-collapse>
+        </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="dec2-s-negations" data-hidden heading="8. Negations" collapsed>
+            <div class="comment">
+                <p>A world can disagree with reality (it is delusional), contradict itself (it is inconsistent), or disagree with another world. These judgements are computed at reading time from the rules in force, here SHACL shapes, and the default graph reports them without changing what the worlds contain.</p>
+            </div>
+        <fv-collapse id="dec2-shacl-epistemic" data-dec-version="2.0" heading="N10 - SHACL shapes in an epistemic world" collapsed>
+            <p class="comment">The museum knows a graph of chronology rules, <code>ex:chronologyRules</code>, which holds a SHACL shape:
+                whoever died before a work was created cannot have written about it. The shape is not in the default graph:
+                it lives in a world, and since the world is epistemic its content (shape included) enters reality.
+                Bruno believes that Vasari wrote about Guernica. His belief, united with reality, makes the shape fail,
+                so it disagrees with reality and is delusional. The belief itself is not inconsistent: it is only the reality that refutes it.</p>
+            <fv-sparql>
+ex:knows a dec:epistemicPredicate .
+ex:believes a dec:doxasticPredicate .
+
+GRAPH ex:chronologyRules {
+    ex:WritingChronology a sh:NodeShape ;
+        sh:targetSubjectsOf ex:wrote ;
+        sh:sparql [
+            a sh:SPARQLConstraint ;
+            sh:message "Someone who died before a work was created cannot have written about it" ;
+            sh:select """
+                PREFIX ex: &lt;http://example.org/>
+                SELECT $this ?work WHERE {
+                    $this ex:wrote ?text ; ex:diedIn ?death .
+                    ?painter ex:painted ?work .
+                    ?work ex:createdIn ?creation .
+                    FILTER (?death &lt; ?creation)
+                }
+            """
+        ] .
+}
+ex:Museum ex:knows ex:chronologyRules .
+
+GRAPH ex:brunoBelief { ex:Vasari ex:wrote ex:guernicaText . }
+ex:Bruno ex:believes ex:brunoBelief .
+
+ex:Zervos ex:wrote ex:guernicaText .
+ex:Zervos ex:diedIn 1970 .
+ex:Vasari ex:diedIn 1574 .
+ex:Picasso ex:painted ex:Guernica .
+ex:Guernica ex:createdIn 1937 .
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:brunoBelief dec:disagreesWith dec:reality</code> and
+                <code>ex:brunoBelief a dec:delusionalWorld</code>. Zervos, who died in 1970, satisfies the shape.
+                <code>GRAPH dec:validationReport</code> contains a result with <code>sh:resultSeverity sh:Violation</code>,
+                <code>sh:focusNode ex:Vasari</code> and <code>dec:validatedWorld ex:brunoBelief</code>.
+                There is no <code>dec:inconsistentWorld</code>: nothing asked for it, and the belief
+                does not contradict itself alone, only reality.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-shacl-shared" data-dec-version="2.0" heading="N11 - SHACL shapes in a shared world" collapsed>
+            <p class="comment">The same chronology shape, now with the dates, sits in a world declared <code>dec:sharedWorld</code>.
+                A shared world is received by every other world, so the shape holds inside each of them, not only in reality.
+                With <code>dec:checkInconsistencies</code>, Bruno's belief is therefore inconsistent by itself:
+                it receives the shape and the dates, and its own statement that Vasari wrote about Guernica breaks the rule.
+                That is all it is: it is not delusional, because a world that contradicts itself is not in disagreement with reality (or with anyone), as in N36 and N38.
+                Inconsistency (the world contradicts itself) and disagreement (the union of two worlds is violated, while neither of them alone violates anything) are two different judgements.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+
+GRAPH ex:chronologyRules {
+    ex:WritingChronology a sh:NodeShape ;
+        sh:targetSubjectsOf ex:wrote ;
+        sh:sparql [
+            a sh:SPARQLConstraint ;
+            sh:message "Someone who died before a work was created cannot have written about it" ;
+            sh:select """
+                PREFIX ex: &lt;http://example.org/>
+                SELECT $this ?work WHERE {
+                    $this ex:wrote ?text ; ex:diedIn ?death .
+                    ?painter ex:painted ?work .
+                    ?work ex:createdIn ?creation .
+                    FILTER (?death &lt; ?creation)
+                }
+            """
+        ] .
+    ex:Zervos ex:wrote ex:guernicaText .
+    ex:Zervos ex:diedIn 1970 .
+    ex:Vasari ex:diedIn 1574 .
+    ex:Picasso ex:painted ex:Guernica .
+    ex:Guernica ex:createdIn 1937 .
+}
+ex:chronologyRules a dec:sharedWorld .
+
+GRAPH ex:brunoBelief { ex:Vasari ex:wrote ex:guernicaText . }
+ex:Bruno ex:believes ex:brunoBelief .
+
+[] dec:checkInconsistencies true .
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:brunoBelief a dec:inconsistentWorld</code>, and no <code>dec:delusionalWorld</code>
+                and no <code>dec:disagreesWith</code>.
+                Reality is not inconsistent: Zervos satisfies the shape and nobody in reality says that Vasari wrote anything.
+                <code>GRAPH dec:validationReport</code> contains a <code>sh:Violation</code> on <code>ex:Vasari</code>
+                with <code>dec:validatedWorld ex:brunoBelief</code> and no <code>dec:comparedWith</code>.</p>
+        </fv-collapse>
+            <fv-collapse id="dec2-s-negations-more" heading="More examples" collapsed>
+        <fv-collapse id="dec2-shacl-conjecture" data-dec-version="2.0" heading="N12 - SHACL shapes in a conjecture" collapsed>
+            <p class="comment">Bruno supposes a hypothesis, <code>ex:brunoHypothesis</code>, and in it he writes both the chronology shape
+                and the data that violates it. A conjectural world keeps everything it contains to itself: the shape holds only
+                in this conjecture, and nothing leaves it. With <code>dec:checkInconsistencies</code>
+                the conjecture is recognised as inconsistent, since it contradicts itself, while reality is untouched.</p>
+            <fv-sparql>
+ex:supposes a dec:conjecturalPredicate .
+
+GRAPH ex:brunoHypothesis {
+    ex:WritingChronology a sh:NodeShape ;
+        sh:targetSubjectsOf ex:wrote ;
+        sh:sparql [
+            a sh:SPARQLConstraint ;
+            sh:message "Someone who died before a work was created cannot have written about it" ;
+            sh:select """
+                PREFIX ex: &lt;http://example.org/>
+                SELECT $this ?work WHERE {
+                    $this ex:wrote ?text ; ex:diedIn ?death .
+                    ?painter ex:painted ?work .
+                    ?work ex:createdIn ?creation .
+                    FILTER (?death &lt; ?creation)
+                }
+            """
+        ] .
+    ex:Vasari ex:wrote ex:guernicaText .
+    ex:Vasari ex:diedIn 1574 .
+    ex:Picasso ex:painted ex:Guernica .
+    ex:Guernica ex:createdIn 1937 .
+}
+ex:Bruno ex:supposes ex:brunoHypothesis .
+
+[] dec:checkInconsistencies true .
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:brunoHypothesis a dec:conjecturalWorld</code> and
+                <code>ex:brunoHypothesis a dec:inconsistentWorld</code>, and nothing else about the conjecture's content:
+                no <code>ex:Vasari ex:wrote ex:guernicaText</code>, no dates, no shape.
+                Reality is not qualified as inconsistent and no world is delusional.
+                The violation is reported in <code>GRAPH dec:validationReport</code> with
+                <code>dec:validatedWorld ex:brunoHypothesis</code>.</p>
+        </fv-collapse>
+            </fv-collapse>
+        </fv-collapse>
+        <fv-collapse id="dec2-s-engines" data-hidden heading="9. Other reasoning engines, including SHACL" collapsed>
+            <div class="comment">
+                <p>Each world can be reasoned on by an engine other than the default one, chosen with <code>dec:baseReasoner</code>: OWL, plain rules, or SHACL shapes written inside the world itself. The shapes follow the permeation of the world that holds them, so a shape in a shared world holds everywhere, while one in a conjecture holds only there.
+                The examples that use SHACL are in section 8 (N10, N11, N12), where the shapes are used to produce delusion and inconsistency; more examples on rules and base reasoners will be added here.</p>
+            </div>
+        </fv-collapse>
+        <fv-collapse id="dec2-s-discovered" data-hidden heading="10. Worlds discovered by inference and predicate declarations" collapsed>
+            <div class="comment">
+                <p>Worlds do not need to be declared: a world can be found by inference, or cited without being declared at all. Predicate declarations (which predicates are doxastic, epistemic, conjectural, and so on) count only when written in reality, and are global.</p>
+            </div>
+        <fv-collapse id="dec2-diary" data-dec-version="2.0" heading="N16 - A world found by inference: two diaries" collapsed>
+            <p class="comment">Nobody writes that Marta believes her diary, nor that Ben's diary is a belief. Marta's attribution uses
+                <code>ex:jots</code>, declared a sub-property of the doxastic predicate <code>ex:believes</code>, so the reasoner deduces
+                <code>ex:Marta ex:believes ex:martaDiary</code> and a deduced citation counts as a written one. Ben's attribution uses
+                <code>ex:keeps</code>, whose range is <code>dec:doxasticWorld</code>, so the reasoner deduces that <code>ex:benDiary</code>
+                is a doxastic world. Both graphs become worlds only because of the inference, as in N8 a world exists because it is cited.
+                Without the two axioms (the lines about <code>ex:jots</code> and <code>ex:keeps</code>) both diaries would be ordinary graphs,
+                with no type and no inference inside.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+ex:jots rdfs:subPropertyOf ex:believes .
+ex:keeps rdfs:range dec:doxasticWorld .
+
+ex:Marta ex:jots ex:martaDiary .
+ex:Ben ex:keeps ex:benDiary .
+
+GRAPH ex:martaDiary {
+    ex:Tom a ex:Siamese .
+    ex:Siamese rdfs:subClassOf ex:Cat .
+}
+
+GRAPH ex:benDiary {
+    ex:Rex a ex:Beagle .
+    ex:Beagle rdfs:subClassOf ex:Dog .
+}
+            </fv-sparql>
+            <div class="expect"><p>The default graph contains the deduced <code>ex:Marta ex:believes ex:martaDiary</code>, next to the written
+                <code>ex:Marta ex:jots ex:martaDiary</code>. The query</p>
+<pre>SELECT ?diary WHERE { ?diary a dec:doxasticWorld } ORDER BY ?diary</pre>
+                <p>returns <code>ex:benDiary</code> and <code>ex:martaDiary</code>. Inside the worlds the inference works:
+                graph <code>ex:martaDiary</code> contains <code>ex:Tom a ex:Cat</code> and graph <code>ex:benDiary</code> contains
+                <code>ex:Rex a ex:Dog</code>. Both are beliefs, so reality receives nothing: the default graph does <b>not</b> contain
+                <code>ex:Tom a ex:Cat</code> nor <code>ex:Rex a ex:Dog</code>.</p></div>
+        </fv-collapse>
+        <fv-collapse id="dec2-undeclared" data-dec-version="2.0" heading="N8 - A cited world that is not declared" collapsed>
+            <p class="comment">Alice supposes <code>ex:aliceHypothesis</code>, but no graph <code>ex:aliceHypothesis</code> is ever written.
+                The world exists anyway, empty, because it is cited. Being conjectural, it receives reality.</p>
+            <fv-sparql>
+ex:supposes a dec:conjecturalPredicate .
+
+ex:Rex a ex:Dog .
+ex:Dog rdfs:subClassOf ex:Animal .
+
+ex:Alice ex:supposes ex:aliceHypothesis .
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:aliceHypothesis a dec:conjecturalWorld</code>.
+                Graph <code>ex:aliceHypothesis</code> exists and is not empty: it contains what it receives from reality,
+                that is <code>ex:Rex a ex:Dog</code>, <code>ex:Dog rdfs:subClassOf ex:Animal</code> and the
+                inferred <code>ex:Rex a ex:Animal</code>, plus what reality says about it: <code>ex:Alice ex:supposes ex:aliceHypothesis</code> and its own type <code>a dec:conjecturalWorld</code>.
+                The object is <code>ex:aliceHypothesis</code> itself, under its own name: the attribution comes from reality, where the world is the graph itself, and no counterpart is generated.
+                Nothing comes back from <code>ex:aliceHypothesis</code> to reality.</p>
+        </fv-collapse>
+        <fv-collapse id="dec2-local-declaration" data-dec-version="2.0" heading="N4 - Predicate declarations are global" collapsed>
+            <p class="comment">The type of a predicate is declared only in reality, and it is global.
+                A predicate declaration written inside a world (here Bruno's belief,
+                the graph <code>ex:brunoBelief</code>, which declares <code>ex:knows</code> as a doxastic predicate)
+                is only content of that world, not a rule of the dataset.
+                In reality <code>ex:knows</code> is still epistemic and Alice still knows <code>ex:rexClassification</code>.</p>
+            <fv-sparql>
+ex:believes a dec:doxasticPredicate .
+ex:knows a dec:epistemicPredicate .
+
+ex:Alice ex:knows ex:rexClassification .
+ex:Bruno ex:believes ex:brunoBelief .
+
+GRAPH ex:rexClassification {
+    ex:Rex a ex:Dog .
+}
+
+GRAPH ex:brunoBelief {
+    ex:knows a dec:doxasticPredicate .
+}
+            </fv-sparql>
+            <p class="expect">The default graph contains <code>ex:rexClassification a dec:epistemicWorld</code> and the triple
+                <code>ex:Rex a ex:Dog</code> coming from <code>ex:rexClassification</code>: <code>ex:knows</code> kept its epistemic
+                type. The default graph contains <code>ex:knows a dec:epistemicPredicate</code> and does
+                <b>not</b> contain <code>ex:knows a dec:doxasticPredicate</code>.
+                That statement appears only in graph <code>ex:brunoBelief</code>, as ordinary content.</p>
+        </fv-collapse>
+        </fv-collapse>
+    </fv-collapse>
+    <fv-collapse id="engines" heading="The same data, five reasoners">
+        <div class="comment">
+            <p>The same data about a dog and its mothers, read by five reasoners: RDFS, RDFS with SHACL, OWL Micro,
+                OWL Mini and OWL Full. Each one draws a conclusion that the previous one does not.
+                <tt>dec:baseReasoner</tt> chooses the reasoner and <tt>dec:validate</tt> switches SHACL.</p>
+        </div>
+        <fv-collapse id="engines-rdfs" data-dec-version="2.0" heading="R1 - Same data, RDFS" collapsed>
+            <p class="comment">RDFS understands subclasses, ranges and subproperties, and ignores OWL. SHACL is off.</p>
+            <fv-sparql>
+[] dec:baseReasoner &lt;http://jena.hpl.hp.com/2003/RDFSExptRuleReasoner> .
+[] dec:validate false .
+
+:rex a zoo:Dog .
+zoo:Dog rdfs:subClassOf zoo:Mammal .
+:rex zoo:hasMother :bea , :bella .
+zoo:hasMother rdfs:range zoo:Female .
+zoo:hasMother rdfs:subPropertyOf zoo:hasParent .
+zoo:hasParent owl:inverseOf zoo:hasChild .
+zoo:hasMother a owl:FunctionalProperty .
+zoo:Dog rdfs:subClassOf [ a owl:Restriction ; owl:onProperty zoo:hasOwner ; owl:someValuesFrom zoo:Person ] .
+zoo:DogShape a sh:NodeShape ; sh:targetClass zoo:Dog ; sh:property [ sh:path zoo:hasMother ; sh:maxCount 1 ] .
+            </fv-sparql>
+            <p class="expect">
+                <tt>:rex a zoo:Mammal</tt>, <tt>:bea a zoo:Female</tt>, <tt>:bella a zoo:Female</tt>,
+                and <tt>:rex zoo:hasParent</tt> both <tt>:bea</tt> and <tt>:bella</tt>.
+                Nothing else: the OWL axioms are plain data, and there is no validation report.
+            </p>
+        </fv-collapse>
+        <fv-collapse id="engines-rdfs-shacl" data-dec-version="2.0" heading="R2 - Same data, RDFS and SHACL" collapsed>
+            <p class="comment">As R1, with SHACL on: the shape in the data says that a dog has at most one mother.</p>
+            <fv-sparql>
+[] dec:baseReasoner &lt;http://jena.hpl.hp.com/2003/RDFSExptRuleReasoner> .
+[] dec:validate true .
+
+:rex a zoo:Dog .
+zoo:Dog rdfs:subClassOf zoo:Mammal .
+:rex zoo:hasMother :bea , :bella .
+zoo:hasMother rdfs:range zoo:Female .
+zoo:hasMother rdfs:subPropertyOf zoo:hasParent .
+zoo:hasParent owl:inverseOf zoo:hasChild .
+zoo:hasMother a owl:FunctionalProperty .
+zoo:Dog rdfs:subClassOf [ a owl:Restriction ; owl:onProperty zoo:hasOwner ; owl:someValuesFrom zoo:Person ] .
+zoo:DogShape a sh:NodeShape ; sh:targetClass zoo:Dog ; sh:property [ sh:path zoo:hasMother ; sh:maxCount 1 ] .
+            </fv-sparql>
+            <p class="expect">
+                The same conclusions as R1, plus a report in <tt>dec:validationReport</tt>: <tt>sh:conforms false</tt>
+                and one violation on <tt>:rex</tt>, path <tt>zoo:hasMother</tt>, message "Got count = 2".
+            </p>
+        </fv-collapse>
+        <fv-collapse id="engines-micro" data-dec-version="2.0" heading="R3 - Same data, OWL Micro" collapsed>
+            <p class="comment">OWL Micro adds reasoning about properties, but not about identity.</p>
+            <fv-sparql>
+[] dec:baseReasoner &lt;http://jena.hpl.hp.com/2003/OWLMicroFBRuleReasoner> .
+[] dec:validate true .
+
+:rex a zoo:Dog .
+zoo:Dog rdfs:subClassOf zoo:Mammal .
+:rex zoo:hasMother :bea , :bella .
+zoo:hasMother rdfs:range zoo:Female .
+zoo:hasMother rdfs:subPropertyOf zoo:hasParent .
+zoo:hasParent owl:inverseOf zoo:hasChild .
+zoo:hasMother a owl:FunctionalProperty .
+zoo:Dog rdfs:subClassOf [ a owl:Restriction ; owl:onProperty zoo:hasOwner ; owl:someValuesFrom zoo:Person ] .
+zoo:DogShape a sh:NodeShape ; sh:targetClass zoo:Dog ; sh:property [ sh:path zoo:hasMother ; sh:maxCount 1 ] .
+            </fv-sparql>
+            <p class="expect">
+                The same conclusions as R2, plus the inverse: <tt>:bea zoo:hasChild :rex</tt> and <tt>:bella zoo:hasChild :rex</tt>.
+                The functional property is not used: nothing says that <tt>:bea</tt> and <tt>:bella</tt> are the same individual.
+            </p>
+        </fv-collapse>
+        <fv-collapse id="engines-mini" data-dec-version="2.0" heading="R4 - Same data, OWL Mini" collapsed>
+            <p class="comment">OWL Mini adds reasoning about identity.</p>
+            <fv-sparql>
+[] dec:baseReasoner &lt;http://jena.hpl.hp.com/2003/OWLMiniFBRuleReasoner> .
+[] dec:validate true .
+
+:rex a zoo:Dog .
+zoo:Dog rdfs:subClassOf zoo:Mammal .
+:rex zoo:hasMother :bea , :bella .
+zoo:hasMother rdfs:range zoo:Female .
+zoo:hasMother rdfs:subPropertyOf zoo:hasParent .
+zoo:hasParent owl:inverseOf zoo:hasChild .
+zoo:hasMother a owl:FunctionalProperty .
+zoo:Dog rdfs:subClassOf [ a owl:Restriction ; owl:onProperty zoo:hasOwner ; owl:someValuesFrom zoo:Person ] .
+zoo:DogShape a sh:NodeShape ; sh:targetClass zoo:Dog ; sh:property [ sh:path zoo:hasMother ; sh:maxCount 1 ] .
+            </fv-sparql>
+            <p class="expect">
+                The same conclusions as R3, plus the identity: a dog has one mother, so <tt>:bea owl:sameAs :bella</tt> and
+                <tt>:bella owl:sameAs :bea</tt>. The restriction is still not used: <tt>:rex</tt> has no owner.
+            </p>
+        </fv-collapse>
+        <fv-collapse id="engines-full" data-dec-version="2.0" heading="R5 - Same data, OWL Full" collapsed>
+            <p class="comment">OWL Full also draws conclusions about an individual nobody has named.</p>
+            <fv-sparql>
+[] dec:baseReasoner &lt;http://jena.hpl.hp.com/2003/OWLFBRuleReasoner> .
+[] dec:validate true .
+
+:rex a zoo:Dog .
+zoo:Dog rdfs:subClassOf zoo:Mammal .
+:rex zoo:hasMother :bea , :bella .
+zoo:hasMother rdfs:range zoo:Female .
+zoo:hasMother rdfs:subPropertyOf zoo:hasParent .
+zoo:hasParent owl:inverseOf zoo:hasChild .
+zoo:hasMother a owl:FunctionalProperty .
+zoo:Dog rdfs:subClassOf [ a owl:Restriction ; owl:onProperty zoo:hasOwner ; owl:someValuesFrom zoo:Person ] .
+zoo:DogShape a sh:NodeShape ; sh:targetClass zoo:Dog ; sh:property [ sh:path zoo:hasMother ; sh:maxCount 1 ] .
+            </fv-sparql>
+            <p class="expect">
+                The same conclusions as R4, plus an owner: every dog has an owner who is a person,
+                so <tt>:rex zoo:hasOwner</tt> an unnamed individual (a blank node) of type <tt>zoo:Person</tt>.
+                OWL Mini does not create it.
+            </p>
+        </fv-collapse>
+    </fv-collapse>
