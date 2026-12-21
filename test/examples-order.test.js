@@ -25,7 +25,7 @@ test('the static tree of the Atlas follows the same order, the first family open
 	assert.deepStrictEqual(top, [
 		['Permeation and reasoning', true, 14], ['Disagreements', false, 6],
 		['Nesting, counterparts, circularity and direct assessments', false, 8], ['The same data, five reasoners', false, 5]]);
-	assert.ok(/const first = \$\(":scope > details\.node", host\);\s*if \(first\) first\.open = true;/.test(atlas), 'the tree built from examples.html opens only its first family');
+	assert.ok(/const first = \$\(":scope > details\.node", host\);\s*if \(first\) first\.open = true;/.test(fs.readFileSync(path.join(pub, 'atlas.js'), 'utf8')), 'the tree built from examples.html opens only its first family');
 });
 
 test('the introduction of the first family says that reality is not a type of world', () => {

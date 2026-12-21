@@ -79,8 +79,6 @@ On Windows write `npm.cmd` and not `npm`: with the default security settings Pow
 scripts is disabled on this system"). If you prefer to write `npm`, run once
 `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.
 
-The Windows commands have not been tried yet on a Windows machine.
-
 ### The first start
 
 The server prints
@@ -293,7 +291,10 @@ dec-viewer/
 ├── package.json, package-lock.json
 ├── LICENSE, README.md
 ├── public/
-│   ├── index.html          the page (HTML, CSS and JavaScript in one file, no framework)
+│   ├── index.html          the page (the HTML and its data; styles and scripts are in the next three files, no framework)
+│   ├── atlas.css           the styles of the page
+│   ├── atlas.js            the behaviour of the page: state, rendering, requests to the server
+│   ├── atlas-ui.js         the behaviour of the page: interface and events
 │   ├── examples.html       the examples and the introductory text of each
 │   ├── prefixes.txt        default prefixes
 │   └── labels.json         default labels
@@ -341,6 +342,6 @@ the reasoner 1.0 only. This version:
 }
 ```
 
-The code is released under the MIT License (see [`LICENSE`](LICENSE)).
+The code is released under the MIT License (see [`LICENSE`](LICENSE)); the examples (`public/examples.html`) are licensed under Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/>.
 
 Related project: the reasoner, [`dec-reasoner`](https://github.com/fvitali/dec-reasoner).
